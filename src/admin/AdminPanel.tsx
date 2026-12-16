@@ -1,0 +1,581 @@
+
+import { useEffect, useState } from "react";
+
+const API_URL = "https://blue-antelope-598493.hostingersite.com";
+
+type Product = {
+  id: number;
+  name: string;
+  category: string;
+  description: string;
+  price: number;
+  available: boolean;
+  image?: string | null;
+};
+
+type AdminPanelProps = {
+  token: string;
+};
+
+const emptyProduct = {
+  name: "",
+  category: "",
+  description: "",
+  price: "",
+  available: true,
+  image: "",
+};
+
+function getLocalProductImage(name: string, category: string): string {
+  const productName = `${name} ${category}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (
+    productName.includes("almizcle") ||
+    productName.includes("amizcle")
+  ) {
+    return "/images/sahumo-amizcle.jpeg";
+  }
+
+  if (productName.includes("lavanda")) {
+    return "/images/sahumo-lavanda.jpeg";
+  }
+
+  if (productName.includes("palo santo")) {
+    return "/images/sahumo-palosanto.jpeg";
+  }
+
+  if (
+    productName.includes("porta") ||
+    productName.includes("cemento")
+  ) {
+    return "/images/porta-cemento.jpeg";
+  }
+
+  if (
+    productName.includes("tableta") ||
+    productName.includes("defumacion")
+  ) {
+    return "/images/tabletas-defumacion.jpeg";
+  }
+
+  return "";
+}
+
+function getProductImage(product: Product): string {
+  return (
+    product.image ||
+    getLocalProductImage(product.name, product.category) ||
+    ""
+  );
+}
+
+export default function AdminPanel({ token }: AdminPanelProps) {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [form, setForm] = useState(emptyProduct);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const authHeaders = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+
+  const loadProducts = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(`${API_URL}/products`);
+
+      if (!response.ok) {
+        throw new Error("No se pudieron cargar los productos");
+      }
+
+      const data: Product[] = await response.json();
+      setProducts(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error al cargar productos"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  const handleChange = (
+    event: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: name === "available" ? value === "true" : value,
+    }));
+  };
+
+  const resetForm = () => {
+    setForm(emptyProduct);
+    setEditingId(null);
+  };
+
+const handleImageUpload = async (
+  event: React.ChangeEvent<HTMLInputElement>
+) => {
+  const file = event.target.files?.[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    setError("Seleccioná un archivo de imagen.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setError("La imagen no puede superar los 5 MB.");
+    return;
+  }
+
+  setUploadingImage(true);
+  setError("");
+  setSuccess("");
+
+  try {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch(`${API_URL}/products/upload-image`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data?.message || "No se pudo subir la imagen.");
+    }
+
+    setForm((previous) => ({
+      ...previous,
+      image: data.image,
+    }));
+
+    setSuccess("Imagen cargada correctamente.");
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : "Error al subir la imagen."
+    );
+  } finally {
+    setUploadingImage(false);
+    event.target.value = "";
+  }
+};
+
+  const handleEdit = (product: Product) => {
+    setEditingId(product.id);
+
+    setForm({
+      name: product.name,
+      category: product.category,
+      description: product.description,
+      price: String(product.price),
+      available: product.available,
+      image: getProductImage(product),
+    });
+
+    setSuccess("");
+    setError("");
+  };
+
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    const productData = {
+      name: form.name.trim(),
+      category: form.category.trim(),
+      description: form.description.trim(),
+      price: Number(form.price),
+      available: form.available,
+      image:
+        form.image.trim() ||
+        getLocalProductImage(form.name, form.category) ||
+        null,
+    };
+
+    if (
+      !productData.name ||
+      !productData.category ||
+      !productData.description ||
+      !Number.isFinite(productData.price) ||
+      productData.price <= 0
+    ) {
+      setError("Completá todos los campos correctamente.");
+      setSaving(false);
+      return;
+    }
+
+    try {
+      const url = editingId
+        ? `${API_URL}/products/${editingId}`
+        : `${API_URL}/products`;
+
+      const response = await fetch(url, {
+        method: editingId ? "PUT" : "POST",
+        headers: authHeaders,
+        body: JSON.stringify(productData),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+
+        throw new Error(
+          data?.message || "No se pudo guardar el producto"
+        );
+      }
+
+      setSuccess(
+        editingId
+          ? "Producto actualizado correctamente."
+          : "Producto creado correctamente."
+      );
+
+      resetForm();
+      await loadProducts();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error al guardar el producto"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    const confirmed = window.confirm(
+      "¿Estás segura de que querés eliminar este producto?"
+    );
+
+    if (!confirmed) return;
+
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch(`${API_URL}/products/${id}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
+
+      if (!response.ok) {
+        throw new Error("No se pudo eliminar el producto");
+      }
+
+      setSuccess("Producto eliminado correctamente.");
+
+      if (editingId === id) {
+        resetForm();
+      }
+
+      await loadProducts();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Error al eliminar el producto"
+      );
+    }
+  };
+
+  const handleAvailability = async (product: Product) => {
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch(`${API_URL}/products/${product.id}`, {
+        method: "PUT",
+        headers: authHeaders,
+        body: JSON.stringify({
+          available: !product.available,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("No se pudo cambiar la disponibilidad");
+      }
+
+      setSuccess("Disponibilidad actualizada.");
+      await loadProducts();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Error al actualizar disponibilidad"
+      );
+    }
+  };
+
+  const filteredProducts = products.filter((product) =>
+    `${product.name} ${product.category}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  return (
+    <main className="admin-panel">
+      <header className="admin-header">
+        <div>
+          <span className="eyebrow">HUMO SAGRADO</span>
+          <h1>Administración</h1>
+          <p>Gestioná los productos de tu tienda.</p>
+        </div>
+
+        <button
+          type="button"
+          className="admin-refresh"
+          onClick={loadProducts}
+          disabled={loading}
+        >
+          Actualizar
+        </button>
+      </header>
+
+      <section className="admin-summary">
+        <article>
+          <span>Productos registrados</span>
+          <strong>{products.length}</strong>
+        </article>
+
+        <article>
+          <span>Disponibles</span>
+          <strong>
+            {products.filter((product) => product.available).length}
+          </strong>
+        </article>
+
+        <article>
+          <span>No disponibles</span>
+          <strong>
+            {products.filter((product) => !product.available).length}
+          </strong>
+        </article>
+      </section>
+
+      {error && <p className="admin-message admin-error">{error}</p>}
+      {success && <p className="admin-message admin-success">{success}</p>}
+
+      <section className="admin-content">
+        <form className="admin-product-form" onSubmit={handleSubmit}>
+          <h2>
+            {editingId ? "Editar producto" : "Nuevo producto"}
+          </h2>
+
+          <label htmlFor="product-name">Nombre</label>
+          <input
+            id="product-name"
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            maxLength={100}
+            required
+          />
+
+          <label htmlFor="product-category">Categoría</label>
+          <input
+            id="product-category"
+            name="category"
+            value={form.category}
+            onChange={handleChange}
+            maxLength={100}
+            required
+          />
+
+          <label htmlFor="product-description">Descripción</label>
+          <textarea
+            id="product-description"
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            rows={4}
+            required
+          />
+
+          <label htmlFor="product-price">Precio</label>
+          <input
+            id="product-price"
+            name="price"
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={form.price}
+            onChange={handleChange}
+            required
+          />
+
+         
+<label htmlFor="product-image">Fotografía del producto</label>
+
+<input
+  id="product-image"
+  type="file"
+  accept="image/*"
+  onChange={handleImageUpload}
+/>
+
+{uploadingImage && <p>Subiendo imagen...</p>}
+
+{form.image && (
+  <div className="admin-image-preview">
+    <p>Vista previa:</p>
+    <img
+      src={
+        form.image.startsWith("http")
+          ? form.image
+          : `${API_URL}${form.image}`
+      }
+      alt="Vista previa del producto"
+      style={{
+        width: "150px",
+        height: "150px",
+        objectFit: "cover",
+        borderRadius: "10px",
+      }}
+    />
+  </div>
+)}
+
+          <label htmlFor="product-available">Disponibilidad</label>
+          <select
+            id="product-available"
+            name="available"
+            value={String(form.available)}
+            onChange={handleChange}
+          >
+            <option value="true">Disponible</option>
+            <option value="false">No disponible</option>
+          </select>
+
+          <button type="submit" disabled={saving}>
+            {saving
+              ? "Guardando..."
+              : editingId
+                ? "Guardar cambios"
+                : "Crear producto"}
+          </button>
+
+          {editingId !== null && (
+            <button
+              type="button"
+              className="admin-cancel"
+              onClick={resetForm}
+            >
+              Cancelar edición
+            </button>
+          )}
+        </form>
+
+        <section className="admin-products">
+          <div className="admin-products-heading">
+            <h2>Productos</h2>
+
+            <input
+              type="search"
+              placeholder="Buscar producto..."
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+
+          {loading ? (
+            <p>Cargando productos...</p>
+          ) : filteredProducts.length === 0 ? (
+            <p>No se encontraron productos.</p>
+          ) : (
+            <div className="admin-product-list">
+              {filteredProducts.map((product) => {
+                const image = getProductImage(product);
+
+                return (
+                  <article className="admin-product-card" key={product.id}>
+                    {image ? (
+                      <img
+                        src={image}
+                        alt={product.name}
+                        className="admin-product-image"
+                      />
+                    ) : (
+                      <div className="admin-product-placeholder">
+                        Sin imagen
+                      </div>
+                    )}
+
+                    <div className="admin-product-info">
+                      <h3>{product.name}</h3>
+                      <span>{product.category}</span>
+                      <strong>
+                        ${Number(product.price).toLocaleString("es-AR")}
+                      </strong>
+
+                      <span
+                        className={
+                          product.available
+                            ? "admin-status available"
+                            : "admin-status unavailable"
+                        }
+                      >
+                        {product.available ? "Disponible" : "No disponible"}
+                      </span>
+
+                      <div className="admin-product-actions">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(product)}
+                        >
+                          Editar
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleAvailability(product)}
+                        >
+                          {product.available ? "Desactivar" : "Activar"}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="admin-delete"
+                          onClick={() => handleDelete(product.id)}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </section>
+    </main>
+  );
+}

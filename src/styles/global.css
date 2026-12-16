@@ -1397,3 +1397,86 @@ main {
   color: #ff8585;
   font-size: 14px;
 }
+
+/* ============ SELECTOR PERSONALIZADO DE FOTOGRAFÍAS ============ */
+
+.admin-image-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin: 10px 0 20px;
+}
+
+.admin-image-label {
+  font-weight: 600;
+  color: #c5ccda;
+  font-size: 14px;
+}
+
+.admin-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.admin-file-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 1px solid rgba(190, 145, 255, 0.45);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #33204d, #241632);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.admin-file-button:hover {
+  background: linear-gradient(135deg, #553477, #38204f);
+  border-color: #c59aff;
+  transform: translateY(-1px);
+}
+
+.admin-file-input:focus-visible + .admin-file-button {
+  outline: 2px solid #c59aff;
+  outline-offset: 3px;
+}
+
+.admin-file-name {
+  display: block;
+  width: 100%;
+  color: #b9a9c9;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-image-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-image-preview p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.admin-image-preview img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(190, 145, 255, 0.35);
+}

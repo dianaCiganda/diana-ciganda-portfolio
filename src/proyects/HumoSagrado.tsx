@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import "./HumoSagrado.css";
@@ -6,6 +5,7 @@ import "./HumoSagrado.css";
 const API_URL = "https://blue-antelope-598493.hostingersite.com";
 const WHATSAPP_NUMBER = "5492983351727";
 
+// TIPOS
 type Product = {
   id: number;
   name: string;
@@ -14,6 +14,7 @@ type Product = {
   price: number;
   image?: string | null;
   emoji: string;
+  available: boolean;
 };
 
 type ApiProduct = {
@@ -23,6 +24,7 @@ type ApiProduct = {
   description: string;
   price: number | string;
   image?: string | null;
+  available: boolean;
 };
 
 type OrderResponse = {
@@ -39,8 +41,11 @@ type CustomerData = {
   address: string;
 };
 
-// IMÁGENES LOCALES DE LOS PRODUCTOS
-function getLocalProductImage(name: string, category: string): string {
+// IMÁGENES LOCALES
+function getLocalProductImage(
+  name: string,
+  category: string
+): string {
   const productName = `${name} ${category}`
     .toLowerCase()
     .normalize("NFD")
@@ -78,21 +83,26 @@ function getLocalProductImage(name: string, category: string): string {
   return "";
 }
 
+// EMOJIS POR CATEGORÍA
 function getEmoji(category: string): string {
   switch (category.toLowerCase()) {
     case "sahumos":
       return "🌿";
+
     case "accesorios":
       return "🏺";
+
     case "defumación":
     case "defumacion":
       return "✨";
+
     default:
       return "🌱";
   }
 }
 
 function HumoSagrado({ onBack }: { onBack: () => void }) {
+  // ESTADOS
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -100,6 +110,7 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
   const [cart, setCart] = useState<Product[]>([]);
   const [category, setCategory] = useState("Todos");
   const [search, setSearch] = useState("");
+
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
 
@@ -115,6 +126,7 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
   const [orderSuccess, setOrderSuccess] =
     useState<OrderResponse | null>(null);
 
+  // VOLVER AL INICIO AL ABRIR LA TIENDA
   useEffect(() => {
     window.scrollTo({
       top: 0,
@@ -132,7 +144,9 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/products`);
+        const response = await fetch(`${API_URL}/products`, {
+          cache: "no-store",
+        });
 
         if (!response.ok) {
           throw new Error("No se pudieron cargar los productos.");
@@ -140,33 +154,35 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
 
         const data: ApiProduct[] = await response.json();
 
-        const formattedProducts: Product[] = data.map(
-          (product) => ({
-            ...product,
-            price: Number(product.price),
+        const formattedProducts: Product[] = data.map((product) => {
+          const image = product.image?.trim();
 
-            // PRIORIZAR IMAGEN DE MYSQL Y USAR LOCAL COMO ALTERNATIVA
-            image: (() => {
-              const image = product.image?.trim();
+          let productImage = "";
 
-              // LAS IMÁGENES SUBIDAS AL BACKEND SE CARGAN DESDE LA API
-              if (image?.startsWith("/uploads/")) {
-                return `${API_URL}${image}`;
-              }
-
-              // CONSERVAR IMÁGENES LOCALES Y LAS RUTAS EXISTENTES
-              return (
-                image ||
-                getLocalProductImage(
-                  product.name,
-                  product.category
-                )
+          if (image?.startsWith("/uploads/")) {
+            productImage = `${API_URL}${image}`;
+          } else {
+            productImage =
+              image ||
+              getLocalProductImage(
+                product.name,
+                product.category
               );
-            })(),
+          }
 
+          return {
+            id: product.id,
+            name: product.name,
+            category: product.category,
+            description: product.description,
+            price: Number(product.price),
+            image: productImage,
             emoji: getEmoji(product.category),
-          })
-        );
+
+            // SOLO ES DISPONIBLE SI EL BACKEND ENVÍA TRUE
+            available: product.available === true,
+          };
+        });
 
         if (active) {
           setProducts(formattedProducts);
@@ -191,7 +207,7 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
     };
   }, []);
 
-  // DESPLAZAR HASTA EL CARRITO CUANDO SE ABRE
+  // DESPLAZAR HASTA EL CARRITO
   useEffect(() => {
     if (showCart) {
       document.getElementById("carrito")?.scrollIntoView({
@@ -201,6 +217,7 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
     }
   }, [showCart]);
 
+  // CATEGORÍAS
   const categories = [
     "Todos",
     "Sahumos",
@@ -208,7 +225,11 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
     "Defumación",
   ];
 
+  // FILTRAR PRODUCTOS
+  // NUNCA MOSTRAR PRODUCTOS DESACTIVADOS
   const filteredProducts = products.filter((product) => {
+    const matchesAvailability = product.available === true;
+
     const matchesCategory =
       category === "Todos" || product.category === category;
 
@@ -216,19 +237,27 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
       .toLowerCase()
       .includes(search.toLowerCase());
 
-    return matchesCategory && matchesSearch;
+    return (
+      matchesAvailability &&
+      matchesCategory &&
+      matchesSearch
+    );
   });
 
-  // AGREGAR PRODUCTOS SIN ABRIR EL CARRITO
+  // AGREGAR AL CARRITO
   const addToCart = (product: Product) => {
+    if (!product.available) return;
+
     setCart((previous) => [...previous, product]);
     setOrderSuccess(null);
     setOrderError("");
   };
 
-  // QUITAR PRODUCTOS
+  // QUITAR DEL CARRITO
   const removeFromCart = (index: number) => {
-    setCart((previous) => previous.filter((_, i) => i !== index));
+    setCart((previous) =>
+      previous.filter((_, i) => i !== index)
+    );
   };
 
   // CALCULAR TOTAL
@@ -237,6 +266,7 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
     0
   );
 
+  // FORMATO DE PRECIOS
   const formatPrice = (price: number) =>
     price.toLocaleString("es-AR", {
       style: "currency",
@@ -265,8 +295,6 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
       return;
     }
 
-    // Abrimos una pestaña antes de la petición para evitar
-    // que el navegador bloquee la apertura de WhatsApp.
     const whatsappWindow = window.open("about:blank", "_blank");
 
     setSendingOrder(true);
@@ -284,11 +312,13 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
         acc[product.id].quantity += 1;
 
         return acc;
-      }, {} as Record<number, { productId: number; quantity: number }>)
+      }, {} as Record<number, {
+        productId: number;
+        quantity: number;
+      }>)
     );
 
     try {
-      // PRIMERO GUARDAMOS EL PEDIDO EN MYSQL
       const response = await fetch(`${API_URL}/orders`, {
         method: "POST",
         headers: {
@@ -310,7 +340,6 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
 
       const order = data as OrderResponse;
 
-      // AGRUPAR PRODUCTOS PARA EL MENSAJE DE WHATSAPP
       const whatsappItems = Object.values(
         cart.reduce((acc, product) => {
           if (!acc[product.id]) {
@@ -340,7 +369,6 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
         )
         .join("\n");
 
-      // ARMAR MENSAJE COMPLETO
       const whatsappMessage = `
 🌿 *NUEVO PEDIDO - HUMO SAGRADO*
 
@@ -365,7 +393,6 @@ ${productsMessage}
           whatsappMessage
         )}`;
 
-      // MOSTRAR CONFIRMACIÓN EN LA TIENDA
       setOrderSuccess(order);
       setCart([]);
 
@@ -379,7 +406,6 @@ ${productsMessage}
       setShowCheckout(false);
       setShowCart(false);
 
-      // ABRIR WHATSAPP CON EL PEDIDO PREPARADO
       if (whatsappWindow) {
         whatsappWindow.location.href = whatsappUrl;
       } else {
@@ -502,6 +528,7 @@ ${productsMessage}
           onChange={(e) => setSearch(e.target.value)}
         />
 
+        {/* FILTROS */}
         <div className="humo-filters">
           {categories.map((item) => (
             <button
@@ -514,8 +541,11 @@ ${productsMessage}
           ))}
         </div>
 
+        {/* ESTADOS DE CARGA */}
         {loading && (
-          <p className="humo-loading">Cargando productos...</p>
+          <p className="humo-loading">
+            Cargando productos...
+          </p>
         )}
 
         {error && (
@@ -524,11 +554,15 @@ ${productsMessage}
           </p>
         )}
 
+        {/* PRODUCTOS DISPONIBLES */}
         {!loading && !error && (
           <>
             <div className="humo-products">
               {filteredProducts.map((product) => (
-                <article className="humo-product" key={product.id}>
+                <article
+                  className="humo-product"
+                  key={product.id}
+                >
                   <div className="humo-product-image">
                     {product.image && (
                       <img
@@ -560,11 +594,15 @@ ${productsMessage}
 
                   <div className="humo-product-info">
                     <small>{product.category}</small>
+
                     <h3>{product.name}</h3>
+
                     <p>{product.description}</p>
 
                     <div className="humo-product-footer">
-                      <strong>{formatPrice(product.price)}</strong>
+                      <strong>
+                        {formatPrice(product.price)}
+                      </strong>
 
                       <button
                         type="button"
@@ -578,10 +616,13 @@ ${productsMessage}
               ))}
             </div>
 
+            {/* MENSAJE SI NO HAY RESULTADOS */}
             {filteredProducts.length === 0 && (
               <p className="humo-empty">
-                {products.length === 0
-                  ? "Todavía no hay productos cargados."
+                {products.filter(
+                  (product) => product.available === true
+                ).length === 0
+                  ? "Actualmente no hay productos disponibles."
                   : "No encontramos productos."}
               </p>
             )}
@@ -589,7 +630,7 @@ ${productsMessage}
         )}
       </section>
 
-      {/* CARRITO INTEGRADO EN LA PÁGINA */}
+      {/* CARRITO */}
       {showCart && (
         <section id="carrito" className="humo-cart-section">
           <div className="humo-cart-section-heading">
@@ -604,6 +645,7 @@ ${productsMessage}
               onClick={() => {
                 setShowCart(false);
                 setShowCheckout(false);
+
                 document.getElementById("catalogo")?.scrollIntoView({
                   behavior: "smooth",
                 });
@@ -665,6 +707,7 @@ ${productsMessage}
             </button>
           )}
 
+          {/* FORMULARIO DE COMPRA */}
           {showCheckout && cart.length > 0 && (
             <form
               className="humo-checkout-form"
@@ -682,6 +725,7 @@ ${productsMessage}
                 <label htmlFor="customerName">
                   Nombre completo
                 </label>
+
                 <input
                   id="customerName"
                   name="customerName"
@@ -698,6 +742,7 @@ ${productsMessage}
                 <label htmlFor="email">
                   Correo electrónico
                 </label>
+
                 <input
                   id="email"
                   name="email"
@@ -711,7 +756,10 @@ ${productsMessage}
               </div>
 
               <div className="humo-form-group">
-                <label htmlFor="phone">Teléfono</label>
+                <label htmlFor="phone">
+                  Teléfono
+                </label>
+
                 <input
                   id="phone"
                   name="phone"
@@ -728,6 +776,7 @@ ${productsMessage}
                 <label htmlFor="address">
                   Dirección de entrega
                 </label>
+
                 <input
                   id="address"
                   name="address"
@@ -769,10 +818,11 @@ ${productsMessage}
       )}
 
       {/* PIE DE PÁGINA */}
-      {/* PIE DE PÁGINA */}
       <footer className="humo-footer">
         <h2>HUMO SAGRADO.</h2>
+
         <p>Hecho artesanalmente, con dedicación.</p>
+
         <small>© 2026 Humo Sagrado</small>
 
         <a

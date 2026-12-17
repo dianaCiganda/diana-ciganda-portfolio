@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
 import "../styles/global.css";
 
 const API_URL = "https://blue-antelope-598493.hostingersite.com";
@@ -81,8 +82,6 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
     const [uploadingImage, setUploadingImage] = useState(false);
     const [selectedImageName, setSelectedImageName] = useState("");
 
@@ -91,22 +90,43 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
         Authorization: `Bearer ${token}`,
     };
 
+    const showError = async (message: string) => {
+        await Swal.fire({
+            icon: "error",
+            title: "¡Ups!",
+            text: message,
+            confirmButtonText: "Aceptar",
+            confirmButtonColor: "#8b5cf6",
+        });
+    };
+
+    const showSuccess = async (message: string) => {
+        await Swal.fire({
+            icon: "success",
+            title: "¡Perfecto!",
+            text: message,
+            confirmButtonText: "Aceptar",
+            confirmButtonColor: "#8b5cf6",
+        });
+    };
+
     const loadProducts = async () => {
         setLoading(true);
-        setError("");
 
         try {
             const response = await fetch(`${API_URL}/products`);
 
             if (!response.ok) {
-                throw new Error("No se pudieron cargar los productos");
+                throw new Error("No se pudieron cargar los productos.");
             }
 
             const data: Product[] = await response.json();
             setProducts(data);
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Error al cargar productos"
+            await showError(
+                err instanceof Error
+                    ? err.message
+                    : "Error al cargar los productos."
             );
         } finally {
             setLoading(false);
@@ -144,21 +164,19 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
         if (!file) return;
 
         if (!file.type.startsWith("image/")) {
-            setError("Seleccioná un archivo de imagen.");
+            await showError("Seleccioná un archivo de imagen.");
             event.target.value = "";
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            setError("La imagen no puede superar los 5 MB.");
+            await showError("La imagen no puede superar los 5 MB.");
             event.target.value = "";
             return;
         }
 
         setSelectedImageName(file.name);
         setUploadingImage(true);
-        setError("");
-        setSuccess("");
 
         try {
             const formData = new FormData();
@@ -183,12 +201,15 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                 image: data.image,
             }));
 
-            setSuccess("Imagen cargada correctamente.");
+            await showSuccess("La imagen se cargó correctamente.");
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Error al subir la imagen."
-            );
             setSelectedImageName("");
+
+            await showError(
+                err instanceof Error
+                    ? err.message
+                    : "Error al subir la imagen."
+            );
         } finally {
             setUploadingImage(false);
             event.target.value = "";
@@ -208,8 +229,6 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
         });
 
         setSelectedImageName("");
-        setSuccess("");
-        setError("");
     };
 
     const handleSubmit = async (
@@ -218,8 +237,6 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
         event.preventDefault();
 
         setSaving(true);
-        setError("");
-        setSuccess("");
 
         const productData = {
             name: form.name.trim(),
@@ -240,8 +257,8 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
             !Number.isFinite(productData.price) ||
             productData.price <= 0
         ) {
-            setError("Completá todos los campos correctamente.");
             setSaving(false);
+            await showError("Completá todos los campos correctamente.");
             return;
         }
 
@@ -260,21 +277,23 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                 const data = await response.json().catch(() => null);
 
                 throw new Error(
-                    data?.message || "No se pudo guardar el producto"
+                    data?.message || "No se pudo guardar el producto."
                 );
             }
 
-            setSuccess(
-                editingId
-                    ? "Producto actualizado correctamente."
-                    : "Producto creado correctamente."
-            );
+            const message = editingId
+                ? "El producto se actualizó correctamente."
+                : "El producto se creó correctamente.";
 
             resetForm();
+
+            await showSuccess(message);
             await loadProducts();
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Error al guardar el producto"
+            await showError(
+                err instanceof Error
+                    ? err.message
+                    : "Error al guardar el producto."
             );
         } finally {
             setSaving(false);
@@ -282,14 +301,19 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
     };
 
     const handleDelete = async (id: number) => {
-        const confirmed = window.confirm(
-            "¿Estás segura de que querés eliminar este producto?"
-        );
+        const result = await Swal.fire({
+            title: "¿Eliminar producto?",
+            text: "Esta acción no se puede deshacer.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Sí, eliminar",
+            cancelButtonText: "Cancelar",
+            confirmButtonColor: "#dc2626",
+            cancelButtonColor: "#64748b",
+            reverseButtons: true,
+        });
 
-        if (!confirmed) return;
-
-        setError("");
-        setSuccess("");
+        if (!result.isConfirmed) return;
 
         try {
             const response = await fetch(`${API_URL}/products/${id}`, {
@@ -298,47 +322,70 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
             });
 
             if (!response.ok) {
-                throw new Error("No se pudo eliminar el producto");
+                throw new Error("No se pudo eliminar el producto.");
             }
-
-            setSuccess("Producto eliminado correctamente.");
 
             if (editingId === id) {
                 resetForm();
             }
 
+            await showSuccess("El producto se eliminó correctamente.");
             await loadProducts();
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Error al eliminar el producto"
+            await showError(
+                err instanceof Error
+                    ? err.message
+                    : "Error al eliminar el producto."
             );
         }
     };
 
     const handleAvailability = async (product: Product) => {
-        setError("");
-        setSuccess("");
+        const newAvailability = !product.available;
+
+        const result = await Swal.fire({
+            title: newAvailability
+                ? "¿Activar producto?"
+                : "¿Desactivar producto?",
+            text: newAvailability
+                ? "El producto volverá a estar disponible en la tienda."
+                : "El producto dejará de estar disponible en la tienda.",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: newAvailability ? "Sí, activar" : "Sí, desactivar",
+            cancelButtonText: "Cancelar",
+            confirmButtonColor: "#8b5cf6",
+            cancelButtonColor: "#64748b",
+            reverseButtons: true,
+        });
+
+        if (!result.isConfirmed) return;
 
         try {
             const response = await fetch(`${API_URL}/products/${product.id}`, {
                 method: "PUT",
                 headers: authHeaders,
                 body: JSON.stringify({
-                    available: !product.available,
+                    available: newAvailability,
                 }),
             });
 
             if (!response.ok) {
-                throw new Error("No se pudo cambiar la disponibilidad");
+                throw new Error("No se pudo cambiar la disponibilidad.");
             }
 
-            setSuccess("Disponibilidad actualizada.");
+            await showSuccess(
+                newAvailability
+                    ? "El producto ahora está disponible."
+                    : "El producto ya no está disponible."
+            );
+
             await loadProducts();
         } catch (err) {
-            setError(
+            await showError(
                 err instanceof Error
                     ? err.message
-                    : "Error al actualizar disponibilidad"
+                    : "Error al actualizar la disponibilidad."
             );
         }
     };
@@ -400,9 +447,6 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                 </article>
             </section>
 
-            {error && <p className="admin-message admin-error">{error}</p>}
-            {success && <p className="admin-message admin-success">{success}</p>}
-
             <section className="admin-content">
                 <form className="admin-product-form" onSubmit={handleSubmit}>
                     <h2>
@@ -418,17 +462,6 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                         maxLength={100}
                         required
                     />
-
-                    <label htmlFor="product-category">Categoría</label>
-                    <input
-                        id="product-category"
-                        name="category"
-                        value={form.category}
-                        onChange={handleChange}
-                        maxLength={100}
-                        required
-                    />
-
                     <label htmlFor="product-description">Descripción</label>
                     <textarea
                         id="product-description"
@@ -497,15 +530,18 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                         )}
                     </div>
 
-                    <label htmlFor="product-available">Disponibilidad</label>
+                    <label htmlFor="product-category">Categoría</label>
                     <select
-                        id="product-available"
-                        name="available"
-                        value={String(form.available)}
+                        id="product-category"
+                        name="category"
+                        value={form.category}
                         onChange={handleChange}
+                        required
                     >
-                        <option value="true">Disponible</option>
-                        <option value="false">No disponible</option>
+                        <option value="">Seleccioná una categoría</option>
+                        <option value="Sahumos">Sahumos</option>
+                        <option value="Accesorios">Accesorios</option>
+                        <option value="Defumación">Defumación</option>
                     </select>
 
                     <button type="submit" disabled={saving || uploadingImage}>

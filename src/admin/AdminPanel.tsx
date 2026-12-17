@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import "../styles/global.css";
 
 const API_URL = "https://blue-antelope-598493.hostingersite.com";
 
@@ -15,6 +16,7 @@ type Product = {
 
 type AdminPanelProps = {
     token: string;
+    onLogout: () => void;
 };
 
 const emptyProduct = {
@@ -72,7 +74,7 @@ function getProductImage(product: Product): string {
     );
 }
 
-export default function AdminPanel({ token }: AdminPanelProps) {
+export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
     const [products, setProducts] = useState<Product[]>([]);
     const [form, setForm] = useState(emptyProduct);
     const [editingId, setEditingId] = useState<number | null>(null);
@@ -356,14 +358,25 @@ export default function AdminPanel({ token }: AdminPanelProps) {
                     <p>Gestioná los productos de tu tienda.</p>
                 </div>
 
-                <button
-                    type="button"
-                    className="admin-refresh"
-                    onClick={loadProducts}
-                    disabled={loading}
-                >
-                    Actualizar
-                </button>
+                <div className="admin-header-actions">
+                    <button
+                        type="button"
+                        className="admin-refresh"
+                        onClick={loadProducts}
+                        disabled={loading}
+                    >
+                        Actualizar
+                    </button>
+
+                    <button
+                        type="button"
+                        className="admin-logout"
+                        onClick={onLogout}
+                    >
+                        <span aria-hidden="true">↪</span>
+                        Cerrar sesión
+                    </button>
+                </div>
             </header>
 
             <section className="admin-summary">

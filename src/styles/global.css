@@ -133,15 +133,19 @@ main {
   pointer-events: none;
 }
 
+/* DEVELOPER: tamaño controlado para evitar que se corte */
+
 .hero::after {
   content: "DEVELOPER";
   position: absolute;
-  right: -2%;
+  right: 2%;
   bottom: 4%;
+  max-width: 100%;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(70px, 12vw, 170px);
+  font-size: clamp(48px, 8vw, 110px);
   font-weight: 700;
-  letter-spacing: -8px;
+  letter-spacing: -4px;
+  line-height: 1;
   color: rgba(255, 255, 255, 0.028);
   z-index: -1;
   pointer-events: none;
@@ -814,10 +818,8 @@ main {
   }
 
   .hero::after {
-    font-size: 55px;
-    right: -5%;
-    bottom: 2%;
-    letter-spacing: -3px;
+    display: none;
+    content: none;
   }
 
   .eyebrow {
@@ -1003,6 +1005,7 @@ main {
 }
 
 /* Separación del botón respecto de la imagen */
+
 .budget-container a:not(.budget-image-link) {
   margin-top: 18px;
 }
@@ -1017,6 +1020,9 @@ main {
     gap: 20px;
   }
 }
+
+/* ============ ADMINISTRACIÓN ============ */
+
 .admin-link {
   background: none;
   border: none;
@@ -1479,4 +1485,222 @@ main {
   object-fit: cover;
   border-radius: 12px;
   border: 1px solid rgba(190, 145, 255, 0.35);
+}
+
+/* ============ CORRECCIONES RESPONSIVE FINALES ============ */
+
+@media (max-width: 640px) {
+  .hero {
+    width: 100%;
+    min-width: 0;
+    padding: 55px 20px 65px;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    display: none;
+    content: none;
+  }
+
+  .hero .eyebrow {
+    display: block;
+    width: 100%;
+    font-size: 10px;
+    line-height: 1.6;
+    letter-spacing: 1.5px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .hero h1 {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(32px, 8vw, 42px);
+    letter-spacing: -1.5px;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .hero h1 span {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .hero h2,
+  .hero p {
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-tech,
+  .hero-buttons,
+  .social-links {
+    justify-content: center;
+  }
+
+  .hero-tech {
+    width: 100%;
+  }
+
+  .hero-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .services-section .info-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 0;
+  }
+
+  .services-section .info-card {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .services-section .budget-container {
+    width: 100%;
+    min-width: 0;
+    margin-top: 65px;
+    padding: 30px 16px;
+    gap: 24px;
+    border-top: 1px solid var(--border-violet);
+  }
+
+  .services-section .budget-container h2,
+  .services-section .budget-container > p {
+    width: 100%;
+    text-align: center;
+  }
+
+  .budget-image-link,
+  .budget-image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .budget-image-link {
+    margin: 10px auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+}
+
+/* CABECERA DEL ADMINISTRADOR */
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* BOTÓN CERRAR SESIÓN */
+
+.admin-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border: 1px solid rgba(255, 100, 120, 0.35);
+  border-radius: 10px;
+  background: rgba(180, 50, 70, 0.12);
+  color: #ff9ba9;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.admin-logout span {
+  font-size: 19px;
+  line-height: 1;
+}
+
+.admin-logout:hover {
+  background: rgba(180, 50, 70, 0.25);
+  border-color: #ff7185;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.admin-logout:active {
+  transform: translateY(0);
+}
+
+/* RESPONSIVE ADMINISTRADOR */
+
+@media (max-width: 600px) {
+  .admin-header {
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .admin-header-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .admin-header-actions button {
+    flex: 1;
+  }
+}
+
+/* ============ PRESUPUESTO ============ */
+
+.budget-container {
+  margin-top: 55px;
+  padding-top: 25px;
+}
+
+.budget-container > .eyebrow {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.budget-container > h2 {
+  margin-top: 12px;
+}
+
+/* ============ AJUSTE FINAL DE DEVELOPER ============ */
+
+@media (min-width: 641px) {
+  .hero {
+    overflow: hidden;
+  }
+
+  .hero::after {
+    right: 2%;
+    bottom: 3%;
+    font-size: clamp(48px, 8vw, 110px);
+    letter-spacing: -4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero::after {
+    display: none;
+    content: none;
+  }
 }

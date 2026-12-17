@@ -57,7 +57,10 @@ function App() {
       return <AdminLogin onLogin={setAdminToken} />;
     }
 
-    return <AdminPanel token={adminToken} />;
+    return <AdminPanel
+  token={adminToken}
+  onLogout={() => setAdminToken(null)}
+/>
   }
 
   // TIENDA HUMO SAGRADO

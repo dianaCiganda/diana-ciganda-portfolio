@@ -57,17 +57,23 @@ function App() {
       return <AdminLogin onLogin={setAdminToken} />;
     }
 
-    return <AdminPanel
-  token={adminToken}
-  onLogout={() => setAdminToken(null)}
-/>
+    return (
+      <AdminPanel
+        token={adminToken}
+        onLogout={() => setAdminToken(null)}
+      />
+    );
   }
 
   // TIENDA HUMO SAGRADO
   if (path === "/humo-sagrado") {
-    return <HumoSagrado onBack={() => {
-      window.location.href = "/";
-    }} />;
+    return (
+      <HumoSagrado
+        onBack={() => {
+          window.location.href = "/";
+        }}
+      />
+    );
   }
 
   return (
@@ -125,6 +131,23 @@ function App() {
 
           <a href="#contacto" className="btn-secondary">
             Contactarme
+          </a>
+
+          <a
+            href="/cv/CV-Diana-Ciganda.pdf"
+            download="CV-Diana-Ciganda.pdf"
+            className="btn-secondary"
+          >
+            Descargar CV ↓
+          </a>
+
+          <a
+            href="/cv/CV-Diana-Ciganda.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary"
+          >
+            Ver CV ↗
           </a>
         </div>
 
@@ -380,7 +403,6 @@ function App() {
 
       <footer>
         © 2026 Diana Ciganda · Portfolio profesional
-
       </footer>
     </main>
   );

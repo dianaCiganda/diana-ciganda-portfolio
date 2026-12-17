@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import Swal from "sweetalert2";
 import "../styles/global.css";
 
@@ -75,7 +76,10 @@ function getProductImage(product: Product): string {
     );
 }
 
-export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
+export default function AdminPanel({
+    token,
+    onLogout,
+}: AdminPanelProps) {
     const [products, setProducts] = useState<Product[]>([]);
     const [form, setForm] = useState(emptyProduct);
     const [editingId, setEditingId] = useState<number | null>(null);
@@ -138,7 +142,7 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
     }, []);
 
     const handleChange = (
-        event: React.ChangeEvent<
+        event: ChangeEvent<
             HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
         >
     ) => {
@@ -157,7 +161,7 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
     };
 
     const handleImageUpload = async (
-        event: React.ChangeEvent<HTMLInputElement>
+        event: ChangeEvent<HTMLInputElement>
     ) => {
         const file = event.target.files?.[0];
 
@@ -182,18 +186,23 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
             const formData = new FormData();
             formData.append("image", file);
 
-            const response = await fetch(`${API_URL}/products/upload-image`, {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-                body: formData,
-            });
+            const response = await fetch(
+                `${API_URL}/products/upload-image`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: formData,
+                }
+            );
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data?.message || "No se pudo subir la imagen.");
+                throw new Error(
+                    data?.message || "No se pudo subir la imagen."
+                );
             }
 
             setForm((previous) => ({
@@ -232,7 +241,7 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
     };
 
     const handleSubmit = async (
-        event: React.FormEvent<HTMLFormElement>
+        event: FormEvent<HTMLFormElement>
     ) => {
         event.preventDefault();
 
@@ -258,7 +267,9 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
             productData.price <= 0
         ) {
             setSaving(false);
-            await showError("Completá todos los campos correctamente.");
+            await showError(
+                "Completá todos los campos correctamente."
+            );
             return;
         }
 
@@ -316,10 +327,13 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
         if (!result.isConfirmed) return;
 
         try {
-            const response = await fetch(`${API_URL}/products/${id}`, {
-                method: "DELETE",
-                headers: authHeaders,
-            });
+            const response = await fetch(
+                `${API_URL}/products/${id}`,
+                {
+                    method: "DELETE",
+                    headers: authHeaders,
+                }
+            );
 
             if (!response.ok) {
                 throw new Error("No se pudo eliminar el producto.");
@@ -352,7 +366,9 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                 : "El producto dejará de estar disponible en la tienda.",
             icon: "question",
             showCancelButton: true,
-            confirmButtonText: newAvailability ? "Sí, activar" : "Sí, desactivar",
+            confirmButtonText: newAvailability
+                ? "Sí, activar"
+                : "Sí, desactivar",
             cancelButtonText: "Cancelar",
             confirmButtonColor: "#8b5cf6",
             cancelButtonColor: "#64748b",
@@ -362,16 +378,21 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
         if (!result.isConfirmed) return;
 
         try {
-            const response = await fetch(`${API_URL}/products/${product.id}`, {
-                method: "PUT",
-                headers: authHeaders,
-                body: JSON.stringify({
-                    available: newAvailability,
-                }),
-            });
+            const response = await fetch(
+                `${API_URL}/products/${product.id}`,
+                {
+                    method: "PUT",
+                    headers: authHeaders,
+                    body: JSON.stringify({
+                        available: newAvailability,
+                    }),
+                }
+            );
 
             if (!response.ok) {
-                throw new Error("No se pudo cambiar la disponibilidad.");
+                throw new Error(
+                    "No se pudo cambiar la disponibilidad."
+                );
             }
 
             await showSuccess(
@@ -435,25 +456,75 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                 <article>
                     <span>Disponibles</span>
                     <strong>
-                        {products.filter((product) => product.available).length}
+                        {
+                            products.filter(
+                                (product) => product.available
+                            ).length
+                        }
                     </strong>
                 </article>
 
                 <article>
                     <span>No disponibles</span>
                     <strong>
-                        {products.filter((product) => !product.available).length}
+                        {
+                            products.filter(
+                                (product) => !product.available
+                            ).length
+                        }
                     </strong>
                 </article>
             </section>
 
             <section className="admin-content">
-                <form className="admin-product-form" onSubmit={handleSubmit}>
-                    <h2>
-                        {editingId ? "Editar producto" : "Nuevo producto"}
-                    </h2>
+
+                {/* FORMULARIO DE CREACIÓN Y EDICIÓN */}
+
+                {editingId !== null && (
+                    <div
+                        className="admin-modal-backdrop"
+                        onClick={resetForm}
+                    />
+                )}
+
+                <form
+                    className={`admin-product-form ${
+                        editingId !== null ? "admin-edit-modal" : ""
+                    }`}
+                    onSubmit={handleSubmit}
+                    role={editingId !== null ? "dialog" : undefined}
+                    aria-modal={editingId !== null ? true : undefined}
+                    aria-labelledby="admin-form-title"
+                >
+                    <div className="admin-form-heading">
+                        <div>
+                            <span className="eyebrow">
+                                {editingId !== null
+                                    ? "MODIFICACIÓN DE PRODUCTO"
+                                    : "HUMO SAGRADO"}
+                            </span>
+
+                            <h2 id="admin-form-title">
+                                {editingId !== null
+                                    ? "Editando producto"
+                                    : "Nuevo producto"}
+                            </h2>
+                        </div>
+
+                        {editingId !== null && (
+                            <button
+                                type="button"
+                                className="admin-modal-close"
+                                onClick={resetForm}
+                                aria-label="Cerrar ventana"
+                            >
+                                ×
+                            </button>
+                        )}
+                    </div>
 
                     <label htmlFor="product-name">Nombre</label>
+
                     <input
                         id="product-name"
                         name="name"
@@ -462,7 +533,11 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                         maxLength={100}
                         required
                     />
-                    <label htmlFor="product-description">Descripción</label>
+
+                    <label htmlFor="product-description">
+                        Descripción
+                    </label>
+
                     <textarea
                         id="product-description"
                         name="description"
@@ -473,6 +548,7 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                     />
 
                     <label htmlFor="product-price">Precio</label>
+
                     <input
                         id="product-price"
                         name="price"
@@ -503,6 +579,7 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                             className="admin-file-button"
                         >
                             <span>📷</span>
+
                             {uploadingImage
                                 ? "Subiendo fotografía..."
                                 : "Seleccionar fotografía"}
@@ -518,6 +595,7 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                         {form.image && (
                             <div className="admin-image-preview">
                                 <p>Vista previa</p>
+
                                 <img
                                     src={
                                         form.image.startsWith("http")
@@ -530,7 +608,10 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                         )}
                     </div>
 
-                    <label htmlFor="product-category">Categoría</label>
+                    <label htmlFor="product-category">
+                        Categoría
+                    </label>
+
                     <select
                         id="product-category"
                         name="category"
@@ -538,16 +619,21 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                         onChange={handleChange}
                         required
                     >
-                        <option value="">Seleccioná una categoría</option>
+                        <option value="">
+                            Seleccioná una categoría
+                        </option>
                         <option value="Sahumos">Sahumos</option>
                         <option value="Accesorios">Accesorios</option>
                         <option value="Defumación">Defumación</option>
                     </select>
 
-                    <button type="submit" disabled={saving || uploadingImage}>
+                    <button
+                        type="submit"
+                        disabled={saving || uploadingImage}
+                    >
                         {saving
                             ? "Guardando..."
-                            : editingId
+                            : editingId !== null
                                 ? "Guardar cambios"
                                 : "Crear producto"}
                     </button>
@@ -557,11 +643,14 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                             type="button"
                             className="admin-cancel"
                             onClick={resetForm}
+                            disabled={saving}
                         >
                             Cancelar edición
                         </button>
                     )}
                 </form>
+
+                {/* LISTADO DE PRODUCTOS */}
 
                 <section className="admin-products">
                     <div className="admin-products-heading">
@@ -571,7 +660,9 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                             type="search"
                             placeholder="Buscar producto..."
                             value={search}
-                            onChange={(event) => setSearch(event.target.value)}
+                            onChange={(event) =>
+                                setSearch(event.target.value)
+                            }
                         />
                     </div>
 
@@ -603,9 +694,16 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
 
                                         <div className="admin-product-info">
                                             <h3>{product.name}</h3>
-                                            <span>{product.category}</span>
+
+                                            <span>
+                                                {product.category}
+                                            </span>
+
                                             <strong>
-                                                ${Number(product.price).toLocaleString("es-AR")}
+                                                $
+                                                {Number(
+                                                    product.price
+                                                ).toLocaleString("es-AR")}
                                             </strong>
 
                                             <span
@@ -623,7 +721,9 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                                             <div className="admin-product-actions">
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleEdit(product)}
+                                                    onClick={() =>
+                                                        handleEdit(product)
+                                                    }
                                                 >
                                                     Editar
                                                 </button>
@@ -631,7 +731,9 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                                                 <button
                                                     type="button"
                                                     onClick={() =>
-                                                        handleAvailability(product)
+                                                        handleAvailability(
+                                                            product
+                                                        )
                                                     }
                                                 >
                                                     {product.available
@@ -643,7 +745,9 @@ export default function AdminPanel({ token, onLogout }: AdminPanelProps) {
                                                     type="button"
                                                     className="admin-delete"
                                                     onClick={() =>
-                                                        handleDelete(product.id)
+                                                        handleDelete(
+                                                            product.id
+                                                        )
                                                     }
                                                 >
                                                     Eliminar

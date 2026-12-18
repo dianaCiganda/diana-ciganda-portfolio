@@ -89,6 +89,14 @@ export default function AdminLogin({ onLogin }: AdminLoginProps) {
         <button type="submit" disabled={loading}>
           {loading ? "Ingresando..." : "Ingresar"}
         </button>
+
+        <button
+          type="button"
+          className="admin-back-button"
+          onClick={() => (window.location.href = "/")}
+        >
+          ← Volver al inicio
+        </button>
       </form>
     </main>
   );

@@ -1002,3 +1002,14 @@
     padding: 20px 14px;
   }
 }
+.humo-stock {
+  margin: 10px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #52734d;
+}
+
+.humo-product-footer button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

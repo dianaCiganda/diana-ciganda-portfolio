@@ -1,3 +1,4 @@
+
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -26,4 +27,7 @@ export class Product {
 
   @Column({ nullable: true })
   image: string;
+
+  @Column({ type: 'int', default: 0 })
+  stock: number;
 }

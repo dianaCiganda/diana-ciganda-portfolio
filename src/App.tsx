@@ -47,20 +47,35 @@ const projects = [
 ];
 
 function App() {
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  // Recuperar la sesión guardada al cargar la aplicación.
+  const [adminToken, setAdminToken] = useState<string | null>(() => {
+    return localStorage.getItem("humo-sagrado-admin-token");
+  });
+
+  // Guardar el token cuando el administrador inicia sesión.
+  const handleAdminLogin = (token: string) => {
+    localStorage.setItem("humo-sagrado-admin-token", token);
+    setAdminToken(token);
+  };
+
+  // Eliminar el token cuando el administrador cierra sesión.
+  const handleAdminLogout = () => {
+    localStorage.removeItem("humo-sagrado-admin-token");
+    setAdminToken(null);
+  };
 
   const path = window.location.pathname.replace(/\/+$/, "");
 
   // ADMINISTRACIÓN DE HUMO SAGRADO
   if (path === "/humo-sagrado/admin") {
     if (!adminToken) {
-      return <AdminLogin onLogin={setAdminToken} />;
+      return <AdminLogin onLogin={handleAdminLogin} />;
     }
 
     return (
       <AdminPanel
         token={adminToken}
-        onLogout={() => setAdminToken(null)}
+        onLogout={handleAdminLogout}
       />
     );
   }

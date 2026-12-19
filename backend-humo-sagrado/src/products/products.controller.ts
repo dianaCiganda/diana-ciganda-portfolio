@@ -16,15 +16,20 @@ import {
 
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import { extname, join } from 'path';
-import { mkdirSync } from 'fs';
+import { extname } from 'path';
+import { mkdirSync, existsSync } from 'fs';
 
 import { ProductsService } from './products.service';
 import { Product } from './entitis/product.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-const uploadDirectory = '/home/u366343305/domains/dianaciganda.com.ar/public_html/uploads/products';
 
-mkdirSync(uploadDirectory, { recursive: true });
+// Carpeta definitiva de imágenes en Hostinger
+const uploadDirectory =
+  '/home/u366343305/domains/dianaciganda.com.ar/public_html/uploads/products';
+
+if (!existsSync(uploadDirectory)) {
+  mkdirSync(uploadDirectory, { recursive: true });
+}
 
 @Controller('products')
 export class ProductsController {
@@ -50,13 +55,18 @@ export class ProductsController {
         destination: uploadDirectory,
         filename: (_req, file, callback) => {
           const extension = extname(file.originalname).toLowerCase();
-          const filename = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
+
+          const filename =
+            `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
+
           callback(null, filename);
         },
       }),
+
       limits: {
         fileSize: 5 * 1024 * 1024,
       },
+
       fileFilter: (_req, file, callback) => {
         if (!file.mimetype.startsWith('image/')) {
           return callback(
@@ -64,13 +74,18 @@ export class ProductsController {
             false,
           );
         }
+
         callback(null, true);
       },
     }),
   )
-  uploadImage(@UploadedFile() file: Express.Multer.File) {
+  uploadImage(
+    @UploadedFile() file: Express.Multer.File,
+  ) {
     if (!file) {
-      throw new BadRequestException('Seleccioná una imagen');
+      throw new BadRequestException(
+        'No se recibió ninguna imagen',
+      );
     }
 
     return {

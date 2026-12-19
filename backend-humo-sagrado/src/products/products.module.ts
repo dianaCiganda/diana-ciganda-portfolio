@@ -14,6 +14,6 @@ import { AuthModule } from '../auth/auth.module';
   ],
   controllers: [ProductsController],
   providers: [ProductsService],
-  exports: [TypeOrmModule],
+  exports: [ProductsService, TypeOrmModule],
 })
 export class ProductsModule {}

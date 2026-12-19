@@ -2,7 +2,6 @@
 import { useState } from "react";
 
 const API_URL = "https://blue-antelope-598493.hostingersite.com";
-
 type AdminLoginProps = {
   onLogin: (token: string) => void;
 };

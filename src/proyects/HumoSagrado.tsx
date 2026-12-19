@@ -5,9 +5,9 @@ import Swal from "sweetalert2";
 import "./HumoSagrado.css";
 
 const API_URL = "https://blue-antelope-598493.hostingersite.com";
+const IMAGE_BASE_URL = "https://dianaciganda.com.ar";
 const WHATSAPP_NUMBER = "5492983351727";
 
-// TIPOS
 type Product = {
   id: number;
   name: string;
@@ -17,6 +17,7 @@ type Product = {
   image?: string | null;
   emoji: string;
   available: boolean;
+  stock: number;
 };
 
 type ApiProduct = {
@@ -27,6 +28,7 @@ type ApiProduct = {
   price: number | string;
   image?: string | null;
   available: boolean;
+  stock?: number | string | null;
 };
 
 type OrderResponse = {
@@ -62,11 +64,31 @@ const showError = (message: string) =>
     confirmButtonColor: "#8b5cf6",
   });
 
+// NORMALIZAR RUTAS DE IMÁGENES
+function getImageUrl(image: string): string {
+  const cleanImage = image.trim().replace(/\\/g, "/");
+
+  if (!cleanImage) return "";
+
+  if (/^https?:\/\//i.test(cleanImage)) return cleanImage;
+
+  if (cleanImage.startsWith("/images/")) return cleanImage;
+
+  if (cleanImage.startsWith("images/")) return `/${cleanImage}`;
+
+  if (cleanImage.startsWith("/uploads/")) {
+    return `${IMAGE_BASE_URL}${cleanImage}`;
+  }
+
+  if (cleanImage.startsWith("uploads/")) {
+    return `${IMAGE_BASE_URL}/${cleanImage}`;
+  }
+
+  return cleanImage;
+}
+
 // IMÁGENES LOCALES
-function getLocalProductImage(
-  name: string,
-  category: string
-): string {
+function getLocalProductImage(name: string, category: string): string {
   const productName = `${name} ${category}`
     .toLowerCase()
     .normalize("NFD")
@@ -109,25 +131,21 @@ function getEmoji(category: string): string {
   switch (category.toLowerCase()) {
     case "sahumos":
       return "🌿";
-
     case "accesorios":
       return "🏺";
-
     case "defumación":
     case "defumacion":
       return "✨";
-
     default:
       return "🌱";
   }
 }
 
 function HumoSagrado({ onBack }: { onBack: () => void }) {
-  // ESTADOS
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // RECUPERAR CARRITO GUARDADO
+  // CARRITO GUARDADO
   const [cart, setCart] = useState<Product[]>(() => {
     try {
       const savedCart = localStorage.getItem("humo-sagrado-cart");
@@ -139,7 +157,6 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
 
   const [category, setCategory] = useState("Todos");
   const [search, setSearch] = useState("");
-
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
 
@@ -152,15 +169,12 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
 
   const [sendingOrder, setSendingOrder] = useState(false);
 
-  // GUARDAR CARRITO AUTOMÁTICAMENTE
+  // GUARDAR CARRITO
   useEffect(() => {
-    localStorage.setItem(
-      "humo-sagrado-cart",
-      JSON.stringify(cart)
-    );
+    localStorage.setItem("humo-sagrado-cart", JSON.stringify(cart));
   }, [cart]);
 
-  // VOLVER AL INICIO AL ABRIR LA TIENDA
+  // VOLVER AL INICIO
   useEffect(() => {
     window.scrollTo({
       top: 0,
@@ -169,7 +183,7 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
     });
   }, []);
 
-  // CARGAR PRODUCTOS DESDE EL BACKEND
+  // CARGAR PRODUCTOS
   useEffect(() => {
     let active = true;
 
@@ -187,21 +201,21 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
 
         const data: ApiProduct[] = await response.json();
 
+        if (!Array.isArray(data)) {
+          throw new Error("La respuesta del servidor no es válida.");
+        }
+
         const formattedProducts: Product[] = data.map((product) => {
-          const image = product.image?.trim();
+          const savedImage = product.image?.trim();
 
-          let productImage = "";
+          const localImage = getLocalProductImage(
+            product.name,
+            product.category
+          );
 
-          if (image?.startsWith("/uploads/")) {
-            productImage = `${API_URL}${image}`;
-          } else {
-            productImage =
-              image ||
-              getLocalProductImage(
-                product.name,
-                product.category
-              );
-          }
+          const productImage = savedImage
+            ? getImageUrl(savedImage)
+            : localImage;
 
           return {
             id: product.id,
@@ -212,16 +226,19 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
             image: productImage,
             emoji: getEmoji(product.category),
             available: product.available === true,
+            stock: Math.max(0, Number(product.stock ?? 0)),
           };
         });
 
         if (active) {
           setProducts(formattedProducts);
         }
-      } catch {
+      } catch (error) {
         if (active) {
           await showError(
-            "No pudimos conectar con el servidor. Comprobá que el backend esté funcionando."
+            error instanceof Error
+              ? error.message
+              : "No pudimos conectar con el servidor."
           );
         }
       } finally {
@@ -238,7 +255,7 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
     };
   }, []);
 
-  // DESPLAZAR HASTA EL CARRITO
+  // DESPLAZAR AL CARRITO
   useEffect(() => {
     if (showCart) {
       document.getElementById("carrito")?.scrollIntoView({
@@ -267,16 +284,15 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
       .toLowerCase()
       .includes(search.toLowerCase());
 
-    return (
-      matchesAvailability &&
-      matchesCategory &&
-      matchesSearch
-    );
+    return matchesAvailability && matchesCategory && matchesSearch;
   });
 
   // AGREGAR AL CARRITO
   const addToCart = async (product: Product) => {
-    if (!product.available) return;
+    if (!product.available || product.stock <= 0) {
+      await showError("Este producto no tiene unidades disponibles.");
+      return;
+    }
 
     setCart((previous) => [...previous, product]);
 
@@ -303,20 +319,17 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
 
     if (!result.isConfirmed) return;
 
-    setCart((previous) =>
-      previous.filter((_, i) => i !== index)
-    );
+    setCart((previous) => previous.filter((_, i) => i !== index));
 
     await showSuccess("El producto se quitó del carrito.");
   };
 
-  // CALCULAR TOTAL
+  // TOTAL
   const total = cart.reduce(
     (sum, product) => sum + product.price,
     0
   );
 
-  // FORMATO DE PRECIOS
   const formatPrice = (price: number) =>
     price.toLocaleString("es-AR", {
       style: "currency",
@@ -324,10 +337,8 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
       maximumFractionDigits: 0,
     });
 
-  // ACTUALIZAR DATOS DEL CLIENTE
-  const handleCustomerChange = (
-    e: ChangeEvent<HTMLInputElement>
-  ) => {
+  // DATOS DEL CLIENTE
+  const handleCustomerChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
     setCustomer((previous) => ({
@@ -336,42 +347,101 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
     }));
   };
 
-  // REGISTRAR SOLICITUD Y ABRIR WHATSAPP
+  // VACIAR CARRITO
+  const clearCart = () => {
+    setCart([]);
+    localStorage.removeItem("humo-sagrado-cart");
+    setShowCheckout(false);
+    setShowCart(true);
+  };
+
+  // REGISTRAR PEDIDO Y ABRIR WHATSAPP
   const submitOrder = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (cart.length === 0) {
-      await Swal.fire({
-        icon: "warning",
-        title: "Carrito vacío",
-        text: "Agregá al menos un producto antes de continuar con tu solicitud.",
-        confirmButtonText: "Aceptar",
-        confirmButtonColor: "#8b5cf6",
-      });
+      await showError("Agregá al menos un producto antes de continuar.");
       return;
     }
 
-    // Abrir una ventana antes del fetch para evitar bloqueos del navegador.
+    // Verificar que los productos sigan teniendo stock.
+    const currentProducts = await fetch(`${API_URL}/products`, {
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("No se pudo verificar el stock actual.");
+        }
+
+        return (await response.json()) as ApiProduct[];
+      })
+      .catch(async (error) => {
+        await showError(
+          error instanceof Error
+            ? error.message
+            : "No se pudo verificar el stock actual."
+        );
+
+        return null;
+      });
+
+    if (!currentProducts) return;
+
+    const requestedQuantities = cart.reduce(
+      (acc, product) => {
+        acc[product.id] = (acc[product.id] || 0) + 1;
+        return acc;
+      },
+      {} as Record<number, number>
+    );
+
+    for (const [productId, quantity] of Object.entries(
+      requestedQuantities
+    )) {
+      const currentProduct = currentProducts.find(
+        (product) => product.id === Number(productId)
+      );
+
+      const currentStock = Number(currentProduct?.stock ?? 0);
+
+      if (
+        !currentProduct ||
+        currentProduct.available !== true ||
+        currentStock < quantity
+      ) {
+        const productName =
+          currentProduct?.name ||
+          cart.find((product) => product.id === Number(productId))?.name ||
+          "El producto";
+
+        await showError(
+          `${productName} ya no tiene suficientes unidades disponibles. Actualizá tu carrito antes de continuar.`
+        );
+
+        return;
+      }
+    }
+
     const whatsappWindow = window.open("about:blank", "_blank");
 
     setSendingOrder(true);
 
     const groupedItems = Object.values(
-      cart.reduce((acc, product) => {
-        if (!acc[product.id]) {
-          acc[product.id] = {
-            productId: product.id,
-            quantity: 0,
-          };
-        }
+      cart.reduce(
+        (acc, product) => {
+          if (!acc[product.id]) {
+            acc[product.id] = {
+              productId: product.id,
+              quantity: 0,
+            };
+          }
 
-        acc[product.id].quantity += 1;
+          acc[product.id].quantity += 1;
 
-        return acc;
-      }, {} as Record<number, {
-        productId: number;
-        quantity: number;
-      }>)
+          return acc;
+        },
+        {} as Record<number, { productId: number; quantity: number }>
+      )
     );
 
     try {
@@ -397,23 +467,25 @@ function HumoSagrado({ onBack }: { onBack: () => void }) {
       const order = data as OrderResponse;
 
       const whatsappItems = Object.values(
-        cart.reduce((acc, product) => {
-          if (!acc[product.id]) {
-            acc[product.id] = {
-              name: product.name,
-              quantity: 0,
-              price: product.price,
-            };
-          }
+        cart.reduce(
+          (acc, product) => {
+            if (!acc[product.id]) {
+              acc[product.id] = {
+                name: product.name,
+                quantity: 0,
+                price: product.price,
+              };
+            }
 
-          acc[product.id].quantity += 1;
+            acc[product.id].quantity += 1;
 
-          return acc;
-        }, {} as Record<number, {
-          name: string;
-          quantity: number;
-          price: number;
-        }>)
+            return acc;
+          },
+          {} as Record<
+            number,
+            { name: string; quantity: number; price: number }
+          >
+        )
       );
 
       const productsMessage = whatsappItems
@@ -453,16 +525,14 @@ Entiendo que esta solicitud no confirma una compra.
           whatsappMessage
         )}`;
 
-      // IMPORTANTE:
-      // No vaciamos el carrito ni borramos los datos del cliente.
-      // Así se conservan si la persona no termina de enviar el mensaje.
-
       setShowCheckout(false);
       setShowCart(true);
 
-      // ABRIR WHATSAPP
       if (whatsappWindow) {
         whatsappWindow.location.href = whatsappUrl;
+
+        // VACIAR EL CARRITO
+        clearCart();
 
         await Swal.fire({
           icon: "success",
@@ -492,6 +562,8 @@ Entiendo que esta solicitud no confirma una compra.
           confirmButtonColor: "#8b5cf6",
         });
 
+        // VACIAR EL CARRITO Y CONTINUAR A WHATSAPP
+        clearCart();
         window.location.href = whatsappUrl;
       }
     } catch (error) {
@@ -511,7 +583,6 @@ Entiendo que esta solicitud no confirma una compra.
 
   return (
     <main className="humo-store">
-      {/* BARRA DE NAVEGACIÓN */}
       <header className="humo-navbar">
         <button onClick={onBack} className="humo-back">
           ← Portfolio
@@ -544,8 +615,7 @@ Entiendo que esta solicitud no confirma una compra.
         </h1>
 
         <p>
-          Productos artesanales para acompañar
-          tus momentos y transformar tus espacios.
+          Productos artesanales para acompañar tus momentos y transformar tus espacios.
         </p>
 
         <a href="#catalogo" className="humo-cta">
@@ -558,9 +628,7 @@ Entiendo que esta solicitud no confirma una compra.
         <div className="humo-heading">
           <span>NUESTRA COLECCIÓN</span>
           <h2>Descubrí nuestros productos</h2>
-          <p>
-            Encontrá aromas y objetos para acompañar tus rituales.
-          </p>
+          <p>Encontrá aromas y objetos para acompañar tus rituales.</p>
         </div>
 
         <input
@@ -571,7 +639,6 @@ Entiendo que esta solicitud no confirma una compra.
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        {/* FILTROS */}
         <div className="humo-filters">
           {categories.map((item) => (
             <button
@@ -584,81 +651,94 @@ Entiendo que esta solicitud no confirma una compra.
           ))}
         </div>
 
-        {/* ESTADOS DE CARGA */}
         {loading && (
-          <p className="humo-loading">
-            Cargando productos...
-          </p>
+          <p className="humo-loading">Cargando productos...</p>
         )}
 
-        {/* PRODUCTOS DISPONIBLES */}
         {!loading && (
           <>
             <div className="humo-products">
-              {filteredProducts.map((product) => (
-                <article
-                  className="humo-product"
-                  key={product.id}
-                >
-                  <div className="humo-product-image">
-                    {product.image && (
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
+              {filteredProducts.map((product) => {
+                const localFallback = getLocalProductImage(
+                  product.name,
+                  product.category
+                );
 
-                          const fallback = e.currentTarget
-                            .nextElementSibling as HTMLElement | null;
+                const outOfStock = product.stock <= 0;
 
-                          if (fallback) {
-                            fallback.style.display = "grid";
-                          }
+                return (
+                  <article className="humo-product" key={product.id}>
+                    <div className="humo-product-image">
+                      {product.image && (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          loading="lazy"
+                          onError={(e) => {
+                            const img = e.currentTarget;
+                            const fallback = img.nextElementSibling as HTMLElement | null;
+
+                            if (
+                              localFallback &&
+                              img.dataset.fallback !== "used"
+                            ) {
+                              img.dataset.fallback = "used";
+                              img.src = localFallback;
+                              return;
+                            }
+
+                            img.style.display = "none";
+
+                            if (fallback) {
+                              fallback.style.display = "grid";
+                            }
+                          }}
+                        />
+                      )}
+
+                      <span
+                        className="humo-product-image-fallback"
+                        style={{
+                          display: product.image ? "none" : "grid",
                         }}
-                      />
-                    )}
-
-                    <span
-                      className="humo-product-image-fallback"
-                      style={{
-                        display: product.image ? "none" : "grid",
-                      }}
-                    >
-                      {product.emoji}
-                    </span>
-                  </div>
-
-                  <div className="humo-product-info">
-                    <small>{product.category}</small>
-
-                    <h3>{product.name}</h3>
-
-                    <p>{product.description}</p>
-
-                    <div className="humo-product-footer">
-                      <strong>
-                        {formatPrice(product.price)}
-                      </strong>
-
-                      <button
-                        type="button"
-                        onClick={() => addToCart(product)}
                       >
-                        + Agregar
-                      </button>
+                        {product.emoji}
+                      </span>
                     </div>
-                  </div>
-                </article>
-              ))}
+
+                    <div className="humo-product-info">
+                      <small>{product.category}</small>
+                      <h3>{product.name}</h3>
+                      <p>{product.description}</p>
+
+                      <p className="humo-stock">
+                        {outOfStock
+                          ? "Sin stock"
+                          : `Stock disponible: ${product.stock} ${
+                              product.stock === 1 ? "unidad" : "unidades"
+                            }`}
+                      </p>
+
+                      <div className="humo-product-footer">
+                        <strong>{formatPrice(product.price)}</strong>
+
+                        <button
+                          type="button"
+                          onClick={() => addToCart(product)}
+                          disabled={outOfStock}
+                        >
+                          {outOfStock ? "Sin stock" : "+ Agregar"}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
 
-            {/* MENSAJE SI NO HAY RESULTADOS */}
             {filteredProducts.length === 0 && (
               <p className="humo-empty">
-                {products.filter(
-                  (product) => product.available === true
-                ).length === 0
+                {products.filter((product) => product.available).length === 0
                   ? "Actualmente no hay productos disponibles."
                   : "No encontramos productos."}
               </p>
@@ -694,9 +774,7 @@ Entiendo que esta solicitud no confirma una compra.
 
           <div className="humo-cart-content">
             {cart.length === 0 ? (
-              <p className="humo-empty-cart">
-                Tu carrito está vacío.
-              </p>
+              <p className="humo-empty-cart">Tu carrito está vacío.</p>
             ) : (
               cart.map((product, index) => (
                 <div
@@ -729,46 +807,26 @@ Entiendo que esta solicitud no confirma una compra.
               type="button"
               className="humo-checkout"
               disabled={cart.length === 0}
-              onClick={async () => {
-                if (cart.length === 0) {
-                  await Swal.fire({
-                    icon: "warning",
-                    title: "Carrito vacío",
-                    text: "Agregá al menos un producto antes de continuar.",
-                    confirmButtonText: "Aceptar",
-                    confirmButtonColor: "#8b5cf6",
-                  });
-                  return;
-                }
-
-                setShowCheckout(true);
-              }}
+              onClick={() => setShowCheckout(true)}
             >
               Continuar con el pedido
             </button>
           )}
 
-          {/* FORMULARIO DE SOLICITUD */}
           {showCheckout && cart.length > 0 && (
-            <form
-              className="humo-checkout-form"
-              onSubmit={submitOrder}
-            >
+            <form className="humo-checkout-form" onSubmit={submitOrder}>
               <div className="humo-form-heading">
                 <span>UN PASO MÁS</span>
                 <h3>Datos para tu pedido</h3>
                 <p>
-                  Completá tus datos para enviarnos tu solicitud.
-                  Nos comunicaremos con vos para confirmar disponibilidad,
-                  coordinar la entrega y acordar el pago.
+                  Completá tus datos para enviarnos tu solicitud. Nos comunicaremos
+                  con vos para confirmar disponibilidad, coordinar la entrega y
+                  acordar el pago.
                 </p>
               </div>
 
               <div className="humo-form-group">
-                <label htmlFor="customerName">
-                  Nombre completo
-                </label>
-
+                <label htmlFor="customerName">Nombre completo</label>
                 <input
                   id="customerName"
                   name="customerName"
@@ -782,10 +840,7 @@ Entiendo que esta solicitud no confirma una compra.
               </div>
 
               <div className="humo-form-group">
-                <label htmlFor="email">
-                  Correo electrónico
-                </label>
-
+                <label htmlFor="email">Correo electrónico</label>
                 <input
                   id="email"
                   name="email"
@@ -799,10 +854,7 @@ Entiendo que esta solicitud no confirma una compra.
               </div>
 
               <div className="humo-form-group">
-                <label htmlFor="phone">
-                  Teléfono
-                </label>
-
+                <label htmlFor="phone">Teléfono</label>
                 <input
                   id="phone"
                   name="phone"
@@ -816,10 +868,7 @@ Entiendo que esta solicitud no confirma una compra.
               </div>
 
               <div className="humo-form-group">
-                <label htmlFor="address">
-                  Dirección de entrega
-                </label>
-
+                <label htmlFor="address">Dirección de entrega</label>
                 <input
                   id="address"
                   name="address"
@@ -831,7 +880,6 @@ Entiendo que esta solicitud no confirma una compra.
                 />
               </div>
 
-              {/* BOTONES ORGANIZADOS */}
               <div className="humo-checkout-actions">
                 <button
                   type="submit"
@@ -854,9 +902,8 @@ Entiendo que esta solicitud no confirma una compra.
               </div>
 
               <p className="humo-success-note">
-                <span>ℹ️</span> Tu solicitud no representa una compra
-                confirmada. Nos contactaremos por WhatsApp para coordinar
-                los detalles.
+                <span>ℹ️</span> Tu solicitud no representa una compra confirmada.
+                Nos contactaremos por WhatsApp para coordinar los detalles.
               </p>
             </form>
           )}
@@ -866,15 +913,10 @@ Entiendo que esta solicitud no confirma una compra.
       {/* PIE DE PÁGINA */}
       <footer className="humo-footer">
         <h2>HUMO SAGRADO.</h2>
-
         <p>Hecho artesanalmente, con dedicación.</p>
-
         <small>© 2026 Humo Sagrado</small>
 
-        <a
-          href="/humo-sagrado/admin"
-          className="humo-admin-link"
-        >
+        <a href="/humo-sagrado/admin" className="humo-admin-link">
           Administrar
         </a>
       </footer>

@@ -1722,7 +1722,6 @@ main {
   z-index: 9998;
 }
 
-
 .admin-edit-modal {
   position: fixed;
   top: 5vh;
@@ -1751,7 +1750,6 @@ main {
     padding: 20px;
   }
 }
-
 
 .admin-form-heading {
   display: flex;
@@ -1818,8 +1816,91 @@ main {
   border-color: #a78bfa;
   box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.15);
 }
-  .admin-edit-modal textarea,
-  .admin-edit-modal .admin-product-form textarea {
-    min-height: 140px;
-    height: 140px;
+
+.admin-edit-modal textarea,
+.admin-edit-modal .admin-product-form textarea {
+  min-height: 140px;
+  height: 140px;
+}
+
+/* ============ CONTROL DE STOCK ============ */
+
+.admin-stock-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.admin-stock-fields > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-stock-fields input {
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-stock-help {
+  margin: -4px 0 8px;
+  color: #929bad;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-stock-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 14px;
+  margin: 10px 0;
+  color: #c5ccda;
+  font-size: 13px;
+}
+
+.admin-stock-info strong {
+  margin-left: 5px;
+  color: #c4b5fd;
+  font-size: 15px;
+}
+
+.admin-stock-warning {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fbbf24;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-low-stock-number {
+  color: #fbbf24;
+}
+
+@media (max-width: 480px) {
+  .admin-stock-fields {
+    grid-template-columns: 1fr;
   }
+
+  .admin-stock-info {
+    gap: 8px;
+  }
+}
+
+/* ============ NUEVO PRODUCTO: FONDO BLANCO EN CELULARES ============ */
+
+@media (max-width: 600px) {
+  .admin-product-form h2#admin-form-title {
+    background-color: #ffffff;
+    color: #6d3dd4;
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-align: center;
+  }
+}

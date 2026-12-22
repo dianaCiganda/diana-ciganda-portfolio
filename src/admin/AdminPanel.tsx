@@ -1,11 +1,11 @@
-
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import Swal from "sweetalert2";
 import "../styles/global.css";
 
 const API_URL = "https://blue-antelope-598493.hostingersite.com";
-const IMAGE_BASE_URL = "https://dianaciganda.com.ar";
+// Las fotos subidas las sirve el backend
+const IMAGE_BASE_URL = API_URL;
 
 type Product = {
   id: number;
@@ -761,6 +761,7 @@ export default function AdminPanel({
                 <p>Vista previa</p>
 
                 <img
+                  key={form.image}
                   src={getImageUrl(form.image)}
                   alt="Vista previa del producto"
                   onError={(event) => {
@@ -850,6 +851,7 @@ export default function AdminPanel({
                   >
                     {image ? (
                       <img
+                        key={image}
                         src={getImageUrl(image)}
                         alt={product.name}
                         className="admin-product-image"

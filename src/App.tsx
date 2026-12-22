@@ -43,7 +43,19 @@ const projects = [
     technologies:
       "HTML5 · CSS3 · JavaScript",
     url: "https://nico-agus.vercel.app/"
+  },
+
+  {
+    number: "04",
+    title: "Tiempo Solidario",
+    category: "Plataforma de gestión solidaria",
+    description:
+      "Aplicación web para organizar iniciativas solidarias, gestionar usuarios y facilitar la participación comunitaria. Proyecto desarrollado en equipo junto a Pamela Tolosa y Julieta Tabuyo.",
+    technologies:
+      "React · JavaScript · NestJS · TypeScript · Node.js · MySQL · TypeORM · JWT",
+    url: "https://tiemposolidario.dianaciganda.com.ar"
   }
+
 ];
 
 function App() {

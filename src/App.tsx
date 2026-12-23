@@ -4,6 +4,7 @@ import { useState } from "react";
 import HumoSagrado from "../src/proyects/HumoSagrado";
 import AdminLogin from "./admin/AdminLogin";
 import AdminPanel from "./admin/AdminPanel";
+import "./App.css"
 
 import {
   Mail,

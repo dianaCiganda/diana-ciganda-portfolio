@@ -27,7 +27,7 @@ const projects = [
   },
   {
     number: "02",
-    title: "Tomasi Marina",
+    title: "Tomas I Marina",
     category: "Sitio web profesional",
     description:
       "Desarrollo de sitio web con navegación dinámica, mapas interactivos y funcionalidades de visualización geográfica.",

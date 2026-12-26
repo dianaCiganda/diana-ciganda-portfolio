@@ -2,8 +2,9 @@
 
 :root {
   font-family: 'Inter', sans-serif;
-  background: #070a14;
+  background-color: #070a14;
   color: #f4f2ff;
+  color-scheme: dark;
   font-synthesis: none;
   scroll-behavior: smooth;
 
@@ -25,9 +26,13 @@
   box-sizing: border-box;
 }
 
+html,
 body {
-  background: var(--bg-deep);
-  overflow-x: hidden;
+  width: 100%;
+  background-color: #070a14;
+  color: #f4f2ff;
+  color-scheme: dark;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -38,8 +43,11 @@ a {
 
 main {
   width: 100%;
+  min-width: 0;
   position: relative;
-  background:
+  background-color: #070a14;
+  color: #f4f2ff;
+  background-image:
     radial-gradient(ellipse 80% 50% at 85% 0%, rgba(168, 85, 247, 0.2), transparent 60%),
     radial-gradient(ellipse 60% 45% at 10% 30%, rgba(244, 114, 182, 0.14), transparent 55%),
     linear-gradient(180deg, #070a14 0%, #0b0e1f 45%, #070a14 100%);
@@ -177,14 +185,21 @@ main {
 
 .hero {
   min-height: 90vh;
-  padding: 90px 8% 80px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  padding: 95px 8% 85px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 60px;
+  justify-content: center;
+  text-align: center;
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  min-width: 0;
+}
+
+.hero > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .hero::before {
@@ -192,33 +207,15 @@ main {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 55% 70% at 78% 50%, rgba(168, 85, 247, 0.28), transparent 65%),
-    radial-gradient(ellipse 45% 55% at 15% 15%, rgba(244, 114, 182, 0.18), transparent 60%);
+    radial-gradient(ellipse 60% 65% at 50% 42%, rgba(168, 85, 247, 0.26), transparent 68%),
+    radial-gradient(ellipse 45% 50% at 20% 20%, rgba(244, 114, 182, 0.16), transparent 60%);
   z-index: -1;
   pointer-events: none;
 }
 
 .hero::after {
-  content: "DEVELOPER";
-  position: absolute;
-  right: 2%;
-  bottom: 4%;
-  max-width: 100%;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(48px, 8vw, 110px);
-  font-weight: 700;
-  letter-spacing: -4px;
-  line-height: 1;
-  color: rgba(240, 171, 252, 0.035);
-  z-index: -1;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.hero-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: none;
+  content: none;
 }
 
 .eyebrow {
@@ -232,63 +229,92 @@ main {
 
 .hero h1 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(46px, 6.2vw, 82px);
+  font-size: clamp(44px, 5.6vw, 76px);
   font-weight: 700;
-  letter-spacing: -3.5px;
-  line-height: 1.05;
-  margin: 26px 0 20px;
+  letter-spacing: -3px;
+  line-height: 1.1;
+  margin: 24px 0 20px;
+  text-align: center;
+  color: #f4f2ff;
+  -webkit-text-fill-color: #f4f2ff;
+  text-shadow: 0 0 1px rgba(244, 242, 255, 0.9);
+  forced-color-adjust: none;
+  -webkit-forced-color-adjust: none;
   animation: fadeSlideUp 0.75s ease-out 0.12s both;
 }
 
+.hero h1 .hero-greeting {
+  display: inline;
+  color: #f4f2ff;
+  -webkit-text-fill-color: #f4f2ff;
+  background: none;
+  forced-color-adjust: none;
+  -webkit-forced-color-adjust: none;
+}
+
 /* "Diana Ciganda." se agranda suavemente y resalta en lila, violeta y rosa */
-.hero h1 span {
+.hero h1 .hero-name,
+.hero h1 span:not(.hero-greeting) {
   display: inline-block;
-  transform-origin: left center;
+  transform-origin: center center;
   background: linear-gradient(115deg, #f5d0fe 0%, #e879f9 32%, #c084fc 68%, #f472b6 100%);
   background-size: 240% 240%;
   -webkit-background-clip: text;
   background-clip: text;
+  color: transparent;
   -webkit-text-fill-color: transparent;
+  forced-color-adjust: none;
+  -webkit-forced-color-adjust: none;
   animation: gradientFlow 5s ease infinite, dianaGrow 3.6s ease-in-out infinite;
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   cursor: default;
 }
 
-.hero h1 span:hover {
+.hero h1 .hero-name:hover,
+.hero h1 span:not(.hero-greeting):hover {
   animation-play-state: paused;
   transform: scale(1.1) translateY(-3px);
 }
 
 .hero h2 {
-  max-width: 620px;
-  font-size: clamp(22px, 2.8vw, 38px);
+  max-width: 680px;
+  font-size: clamp(22px, 2.6vw, 34px);
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -1.2px;
+  line-height: 1.3;
+  letter-spacing: -1px;
+  text-align: center;
   color: #f3e8ff;
   animation: fadeSlideUp 0.75s ease-out 0.24s both;
 }
 
-.hero p,
+.hero p {
+  color: var(--text-muted);
+  font-size: 15.5px;
+  line-height: 1.85;
+  max-width: 600px;
+  margin-top: 20px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: fadeSlideUp 0.75s ease-out 0.36s both;
+}
+
 .section p {
   color: var(--text-muted);
   font-size: 15px;
   line-height: 1.9;
   max-width: 560px;
   margin-top: 22px;
-}
-
-.hero p {
-  animation: fadeSlideUp 0.75s ease-out 0.36s both;
+  overflow-wrap: anywhere;
 }
 
 .hero-tech {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   width: 100%;
-  max-width: 650px;
+  max-width: 680px;
   margin-top: 28px;
   animation: fadeSlideUp 0.75s ease-out 0.48s both;
 }
@@ -328,9 +354,10 @@ main {
 
 .hero-buttons {
   display: flex;
+  justify-content: center;
   gap: 14px;
   flex-wrap: wrap;
-  margin-top: 36px;
+  margin-top: 34px;
   animation: fadeSlideUp 0.75s ease-out 0.6s both;
 }
 
@@ -350,7 +377,6 @@ main {
   cursor: pointer;
 }
 
-/* Destello luminoso que cruza los botones al pasar el cursor */
 .btn-primary::before,
 .btn-secondary::before {
   content: "";
@@ -405,6 +431,7 @@ main {
 
 .social-links {
   display: flex;
+  justify-content: center;
   gap: 18px;
   margin-top: 38px;
   animation: fadeSlideUp 0.75s ease-out 0.72s both;
@@ -489,6 +516,7 @@ main {
   font-size: 26px;
   letter-spacing: -1px;
   margin: 22px 0 8px;
+  color: #f4f2ff;
 }
 
 .hero-card > p {
@@ -557,6 +585,7 @@ main {
   scroll-margin-top: 85px;
   border-top: 1px solid var(--border-soft);
   position: relative;
+  min-width: 0;
 }
 
 .section h2 {
@@ -632,6 +661,7 @@ main {
   font-weight: 700;
   letter-spacing: -0.5px;
   margin-bottom: 12px;
+  color: #f4f2ff;
 }
 
 .info-card p {
@@ -772,6 +802,7 @@ main {
   letter-spacing: -1px;
   line-height: 1.15;
   margin-bottom: 10px;
+  color: #f4f2ff;
 }
 
 .project-card p {
@@ -780,6 +811,7 @@ main {
   font-size: 13.5px;
   line-height: 1.85;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .project-card small {
@@ -790,6 +822,7 @@ main {
   line-height: 1.8;
   margin-bottom: 18px;
   display: block;
+  overflow-wrap: anywhere;
 }
 
 .project-card a,
@@ -856,47 +889,13 @@ footer {
   background: #070a14;
 }
 
-/* ============ AJUSTES GENERALES RESPONSIVE ============ */
-
-html {
-  width: 100%;
-  overflow-x: clip;
-}
-
-body {
-  width: 100%;
-  overflow-x: clip;
-}
-
-main {
-  width: 100%;
-  min-width: 0;
-}
-
-.hero,
-.section {
-  min-width: 0;
-}
-
-.hero > * {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.hero p,
-.section p,
-.project-card p,
-.project-card small {
-  overflow-wrap: anywhere;
-}
-
 /* ============ RESPONSIVE ============ */
 
 @media (max-width: 1050px) {
   .hero {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
     gap: 35px;
     padding: 70px 8% 80px;
@@ -952,9 +951,13 @@ main {
   .hero {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    padding: 55px 6% 65px;
+    width: 100%;
+    min-width: 0;
+    padding: 55px 20px 65px;
+    align-items: center;
+    text-align: center;
     gap: 0;
+    overflow: hidden;
   }
 
   .hero::after {
@@ -962,29 +965,62 @@ main {
     content: none;
   }
 
-  .eyebrow {
-    font-size: 9px;
+  .hero .eyebrow {
+    display: block;
+    width: 100%;
+    font-size: 10px;
+    line-height: 1.6;
     letter-spacing: 1.5px;
-    line-height: 1.7;
+    text-align: center;
+    white-space: normal;
     overflow-wrap: anywhere;
   }
 
   .hero h1 {
     width: 100%;
-    font-size: clamp(34px, 9vw, 46px);
-    letter-spacing: -2px;
-    line-height: 1.12;
+    max-width: 100%;
+    font-size: clamp(32px, 8vw, 42px);
+    letter-spacing: -1.5px;
+    line-height: 1.2;
     margin: 22px 0 18px;
+    text-align: center;
+    color: #f4f2ff;
+    -webkit-text-fill-color: #f4f2ff;
+    forced-color-adjust: none;
+    -webkit-forced-color-adjust: none;
+    overflow-wrap: break-word;
+  }
+
+  .hero h1 .hero-greeting {
+    display: block;
+    color: #f4f2ff;
+    -webkit-text-fill-color: #f4f2ff;
+    background: none;
+    forced-color-adjust: none;
+    -webkit-forced-color-adjust: none;
+  }
+
+  .hero h1 .hero-name,
+  .hero h1 span:not(.hero-greeting) {
+    display: block;
+    max-width: 100%;
+    transform-origin: center center;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    forced-color-adjust: none;
+    -webkit-forced-color-adjust: none;
     overflow-wrap: anywhere;
   }
 
-  .hero h1 span {
-    display: block;
-    transform-origin: center center;
+  .hero h2,
+  .hero p {
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   .hero h2 {
-    width: 100%;
     font-size: clamp(21px, 5.5vw, 27px);
     letter-spacing: -0.7px;
     line-height: 1.3;
@@ -996,10 +1032,17 @@ main {
     line-height: 1.8;
   }
 
+  .hero-tech,
+  .hero-buttons,
+  .social-links {
+    justify-content: center;
+  }
+
   .hero-tech {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    width: 100%;
     max-width: 100%;
   }
 
@@ -1024,6 +1067,9 @@ main {
   }
 
   .hero-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 22px;
     margin-top: 35px;
   }
@@ -1079,6 +1125,31 @@ main {
     font-size: 12px;
   }
 
+  .services-section .info-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 0;
+  }
+
+  .services-section .info-card {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .services-section .budget-container {
+    width: 100%;
+    min-width: 0;
+    margin-top: 50px;
+    padding: 30px 16px;
+    gap: 20px;
+  }
+
+  .services-section .budget-container h2,
+  .services-section .budget-container > p {
+    width: 100%;
+    text-align: center;
+  }
+
   footer {
     padding: 25px 15px;
     line-height: 1.7;
@@ -1087,12 +1158,12 @@ main {
 
 @media (max-width: 380px) {
   .hero {
-    padding-left: 5%;
-    padding-right: 5%;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
   .hero h1 {
-    font-size: 34px;
+    font-size: 32px;
   }
 
   .hero-buttons {
@@ -1677,111 +1748,6 @@ main {
   border: 1px solid rgba(190, 145, 255, 0.35);
 }
 
-/* ============ CORRECCIONES RESPONSIVE FINALES ============ */
-
-@media (max-width: 640px) {
-  .hero {
-    width: 100%;
-    min-width: 0;
-    padding: 55px 20px 65px;
-    align-items: center;
-    text-align: center;
-    overflow: hidden;
-  }
-
-  .hero::after {
-    display: none;
-    content: none;
-  }
-
-  .hero .eyebrow {
-    display: block;
-    width: 100%;
-    font-size: 10px;
-    line-height: 1.6;
-    letter-spacing: 1.5px;
-    text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .hero h1 {
-    width: 100%;
-    max-width: 100%;
-    font-size: clamp(32px, 8vw, 42px);
-    letter-spacing: -1.5px;
-    line-height: 1.2;
-    text-align: center;
-    overflow-wrap: break-word;
-  }
-
-  .hero h1 span {
-    display: block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-
-  .hero h2,
-  .hero p {
-    width: 100%;
-    max-width: 100%;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
-  .hero-tech,
-  .hero-buttons,
-  .social-links {
-    justify-content: center;
-  }
-
-  .hero-tech {
-    width: 100%;
-  }
-
-  .hero-card {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .services-section .info-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    margin-bottom: 0;
-  }
-
-  .services-section .info-card {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .services-section .budget-container {
-    width: 100%;
-    min-width: 0;
-    margin-top: 50px;
-    padding: 30px 16px;
-    gap: 20px;
-  }
-
-  .services-section .budget-container h2,
-  .services-section .budget-container > p {
-    width: 100%;
-    text-align: center;
-  }
-}
-
-@media (max-width: 380px) {
-  .hero {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .hero h1 {
-    font-size: 32px;
-  }
-}
-
 /* CABECERA DEL ADMINISTRADOR */
 
 .admin-header-actions {
@@ -2026,4 +1992,18 @@ main {
     border-radius: 10px;
     text-align: center;
   }
+}
+.contador-visitas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #e9d5ff;
+  background: rgba(139, 92, 246, 0.15);
+  border: 1px solid rgba(167, 139, 250, 0.35);
 }

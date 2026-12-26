@@ -1,10 +1,8 @@
-
 import "./styles/global.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import HumoSagrado from "../src/proyects/HumoSagrado";
 import AdminLogin from "./admin/AdminLogin";
 import AdminPanel from "./admin/AdminPanel";
-import "./App.css"
 
 import {
   Mail,
@@ -41,11 +39,9 @@ const projects = [
     category: "Landing page",
     description:
       "Diseño y desarrollo de una landing page profesional para presentar servicios, información y contenido visual.",
-    technologies:
-      "HTML5 · CSS3 · JavaScript",
+    technologies: "HTML5 · CSS3 · JavaScript",
     url: "https://nico-agus.vercel.app/"
   },
-
   {
     number: "04",
     title: "Tiempo Solidario",
@@ -56,10 +52,47 @@ const projects = [
       "React · JavaScript · NestJS · TypeScript · Node.js · MySQL · TypeORM · JWT",
     url: "https://tiemposolidario.dianaciganda.com.ar"
   }
-
 ];
 
 function App() {
+  const [visitas, setVisitas] = useState<number | null>(null);
+
+  // Forzar el scroll hacia arriba al cargar o recargar la página
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
+
+  // Contador de visitas del portfolio
+  useEffect(() => {
+    const yaContado = sessionStorage.getItem("visita_registrada");
+    const endpoint = yaContado ? "get" : "hit";
+
+    fetch(`https://countapi.mileshilliard.com/api/v1/${endpoint}/dianaciganda-portfolio`)
+      .then((res) => res.json())
+      .then((data) => {
+        const valor = Number(data.value ?? data.count);
+        if (!isNaN(valor)) {
+          setVisitas(valor);
+          sessionStorage.setItem("visita_registrada", "true");
+        }
+      })
+      .catch((err) => {
+        console.error("Error cargando visitas:", err);
+      });
+  }, []);
+
   // Recuperar la sesión guardada al cargar la aplicación.
   const [adminToken, setAdminToken] = useState<string | null>(() => {
     return localStorage.getItem("humo-sagrado-admin-token");
@@ -128,7 +161,8 @@ function App() {
         </span>
 
         <h1>
-          Hola, soy <span>Diana Ciganda.</span>
+          <span className="hero-greeting">Hola, soy </span>
+          <span className="hero-name">Diana Ciganda.</span>
         </h1>
 
         <h2>
@@ -430,7 +464,12 @@ function App() {
       {/* FOOTER */}
 
       <footer>
-        © 2026 Diana Ciganda · Portfolio profesional
+        <p>© 2026 Diana Ciganda · Portfolio profesional</p>
+        <div className="contador-visitas">
+          <span>
+            👁️ {visitas !== null ? `${visitas.toLocaleString("es-AR")} visitas` : "Cargando visitas..."}
+          </span>
+        </div>
       </footer>
     </main>
   );

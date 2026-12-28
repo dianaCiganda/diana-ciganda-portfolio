@@ -18,6 +18,9 @@ const projects = [
     number: "01",
     title: "Humo Sagrado",
     category: "E-commerce",
+    image: "/images/humo.png",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
     description:
       "Tienda online con catálogo de productos, carrito de compras y administración de pedidos.",
     technologies:
@@ -27,6 +30,9 @@ const projects = [
     number: "02",
     title: "Tomas I Marina",
     category: "Sitio web profesional",
+    image: "/images/tomas.png",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
     description:
       "Desarrollo de sitio web con navegación dinámica, mapas interactivos y funcionalidades de visualización geográfica.",
     technologies:
@@ -37,6 +43,9 @@ const projects = [
     number: "03",
     title: "Nico & Agus",
     category: "Landing page",
+    image: "/images/nico.png",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80",
     description:
       "Diseño y desarrollo de una landing page profesional para presentar servicios, información y contenido visual.",
     technologies: "HTML5 · CSS3 · JavaScript",
@@ -46,11 +55,27 @@ const projects = [
     number: "04",
     title: "Tiempo Solidario",
     category: "Plataforma de gestión solidaria",
+    image: "/images/tiempo.png",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80",
     description:
       "Aplicación web para organizar iniciativas solidarias, gestionar usuarios y facilitar la participación comunitaria. Proyecto desarrollado en equipo junto a Pamela Tolosa y Julieta Tabuyo.",
     technologies:
       "React · JavaScript · NestJS · TypeScript · Node.js · MySQL · TypeORM · JWT",
     url: "https://tiemposolidario.dianaciganda.com.ar"
+  },
+  {
+    number: "05",
+    title: "Coquitas Accesorios",
+    category: "Tienda online & Panel Admin",
+    image: "/images/coquitas.png",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
+    description:
+      "Tienda online de accesorios artesanales con catálogo filtrable, precios promocionales, carrito con pedido directo por WhatsApp y panel de administración con subida de imágenes en la nube.",
+    technologies:
+      "Next.js · React · TypeScript · Tailwind CSS · MySQL · Cloudinary · Vercel",
+    url: "https://coquitas-accesorios.vercel.app"
   }
 ];
 
@@ -178,6 +203,7 @@ function App() {
 
         <div className="hero-tech">
           <span>React</span>
+          <span>Next.js</span>
           <span>TypeScript</span>
           <span>NestJS</span>
           <span>Node.js</span>
@@ -301,9 +327,11 @@ function App() {
           {[
             "HTML5",
             "CSS3",
+            "Tailwind CSS",
             "JavaScript",
             "TypeScript",
             "React",
+            "Next.js",
             "React Router DOM",
             "Vite",
             "Node.js",
@@ -337,36 +365,52 @@ function App() {
               className="project-card"
               key={project.number}
             >
-              <span>
-                {project.number} / {project.category}
-              </span>
-
-              <h3>{project.title}</h3>
-
-              <p>{project.description}</p>
-
-              <small>{project.technologies}</small>
-
-              {project.title === "Humo Sagrado" ? (
-                <button
-                  type="button"
-                  className="project-link"
-                  onClick={() => {
-                    window.location.href = "/humo-sagrado";
+              <div className="project-image-wrapper">
+                <img
+                  src={project.image}
+                  alt={`Vista previa de ${project.title}`}
+                  className="project-image"
+                  loading="lazy"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (target.src !== project.fallbackImage) {
+                      target.src = project.fallbackImage;
+                    }
                   }}
-                >
-                  Conocer proyecto →
-                </button>
-              ) : (
-                <a
-                  href={project.url}
-                  className="project-link"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Visitar proyecto →
-                </a>
-              )}
+                />
+                <span className="project-badge">
+                  {project.number} · {project.category}
+                </span>
+              </div>
+
+              <div className="project-content">
+                <h3>{project.title}</h3>
+
+                <p>{project.description}</p>
+
+                <small>{project.technologies}</small>
+
+                {project.title === "Humo Sagrado" ? (
+                  <button
+                    type="button"
+                    className="project-link"
+                    onClick={() => {
+                      window.location.href = "/humo-sagrado";
+                    }}
+                  >
+                    Conocer proyecto →
+                  </button>
+                ) : (
+                  <a
+                    href={project.url}
+                    className="project-link"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Visitar proyecto →
+                  </a>
+                )}
+              </div>
             </article>
           ))}
         </div>
@@ -417,13 +461,13 @@ function App() {
           </p>
 
           <a
-            href="/images/presupuesto-servicios.png"
+            href="/images/banner.jpeg"
             target="_blank"
             rel="noopener noreferrer"
             className="budget-image-link"
           >
             <img
-              src="/images/presupuesto-servicios.png"
+              src="/images/banner.jpeg"
               alt="Presupuesto de servicios web de Diana Ciganda"
               className="budget-image"
             />

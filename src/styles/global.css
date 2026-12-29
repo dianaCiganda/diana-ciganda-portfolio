@@ -729,7 +729,7 @@ main {
   flex-direction: column;
   min-width: 0;
   height: 100%;
-  padding: 28px;
+  padding: 0;
   background: linear-gradient(160deg, #14172b, #0c1020);
   border: 1px solid var(--border-soft);
   border-radius: 20px;
@@ -746,32 +746,56 @@ main {
     0 0 0 1px rgba(240, 171, 252, 0.16);
 }
 
-.project-image {
+.project-image-wrapper {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  background: linear-gradient(135deg, #1e1433, #0d1122);
+  background: radial-gradient(circle at top, #1b1530, #0b0f1e);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.22);
 }
 
-.project-image img {
+.project-image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  object-fit: contain;
+  object-position: center;
+  border-radius: 8px;
   display: block;
+  transition: transform 0.45s ease, filter 0.45s ease;
 }
 
-.project-card:hover .project-image img {
-  transform: scale(1.07);
+.project-card:hover .project-image {
+  transform: scale(1.03);
+  filter: brightness(1.05);
 }
 
-.project-image::after {
-  content: "";
+.project-badge {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgba(7, 10, 20, 0.85) 100%);
-  pointer-events: none;
+  top: 0.85rem;
+  left: 0.85rem;
+  background: rgba(7, 10, 20, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: #e9d5ff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.project-content {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.75rem;
 }
 
 .project-body {
@@ -1993,6 +2017,7 @@ footer {
     text-align: center;
   }
 }
+
 .contador-visitas {
   display: inline-flex;
   align-items: center;
@@ -2007,63 +2032,7 @@ footer {
   background: rgba(139, 92, 246, 0.15);
   border: 1px solid rgba(167, 139, 250, 0.35);
 }
-/* IMÁGENES EN TARJETAS DE PROYECTOS */
-.project-card {
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
 
-.project-image-wrapper {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: #0d1224;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.22);
-}
-
-.project-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  display: block;
-  transition: transform 0.45s ease, filter 0.45s ease;
-}
-
-.project-card:hover .project-image {
-  transform: scale(1.06);
-  filter: brightness(1.06);
-}
-
-.project-badge {
-  position: absolute;
-  top: 0.85rem;
-  left: 0.85rem;
-  background: rgba(7, 10, 20, 0.82);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(192, 132, 252, 0.35);
-  color: #e9d5ff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 0.32rem 0.7rem;
-  border-radius: 999px;
-}
-
-.project-content {
-  padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 0.75rem;
-}
-
-.project-content .project-link {
-  margin-top: auto;
-}
 /* =========================================================
    BOTONES EN TARJETA DE PROYECTO Y MODAL DE ARQUITECTURA
    ========================================================= */

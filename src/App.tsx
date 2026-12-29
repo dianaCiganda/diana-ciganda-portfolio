@@ -286,25 +286,17 @@ function App() {
           <span>JavaScript</span>
         </div>
 
-        <div className="hero-buttons">
-          <a href="#proyectos" className="btn-primary">
-            Ver proyectos <ArrowUpRight size={18} />
-          </a>
-
-          <a href="#contacto" className="btn-secondary">
-            Contactarme
-          </a>
-
+      <div className="hero-buttons">
           <a
-            href="/cv/CV-Diana-Ciganda-full-stack.pdf?v=2"
-            download="CV-Diana-Ciganda-full-stack.pdf"
+            href="/cv/CV-Diana-Ciganda.pdf"
+            download="CV-Diana-Ciganda.pdf"
             className="btn-secondary"
           >
             Descargar CV ↓
           </a>
 
           <a
-            href="/cv/CV-Diana-Ciganda-full-stack.pdf?v=2"
+            href="/cv/CV-Diana-Ciganda.pdf"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary"

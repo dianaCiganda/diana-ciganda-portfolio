@@ -77,13 +77,18 @@ const projects = [
       "Next.js · React · TypeScript · Tailwind CSS · MySQL · Cloudinary · Vercel",
     url: "https://coquitas-accesorios.vercel.app"
   }, {
-  titulo: "Tarot Rider-Waite con IA",
-  descripcion:
-    "Aplicación web interactiva de lectura de Tarot Rider-Waite (78 cartas completas) asistida por Inteligencia Artificial. Incluye mezclado aleatorio Fisher-Yates, animaciones 3D, límite diario por dispositivo e integración directa con WhatsApp para consultas privadas.",
-  tecnologias: ["Next.js", "TypeScript", "Tailwind CSS", "Gemini AI", "Vercel"],
-  imagen: "/images/arcanum.png",
-  url: "https://tarot.dianaciganda.com.ar",
-}
+    number: "06",
+    title: "Tarot Rider-Waite con IA",
+    category: "Aplicación web & IA",
+    image: "/images/arcanum.png",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1600429991827-5224817554f8?auto=format&fit=crop&w=900&q=80",
+    description:
+      "Aplicación web interactiva de lectura de Tarot Rider-Waite (78 cartas completas) asistida por Inteligencia Artificial, con mezclado aleatorio, animaciones 3D e integración directa con WhatsApp para consultas privadas.",
+    technologies:
+      "Next.js · React · TypeScript · Tailwind CSS · Gemini AI · Vercel",
+    url: "https://tarot.dianaciganda.com.ar"
+  }
 ];
 
 function App() {

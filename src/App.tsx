@@ -7,13 +7,29 @@ import AdminPanel from "./admin/AdminPanel";
 import {
   Mail,
   Code2,
-  BriefcaseBusiness,
+  Server,
   Monitor,
-  Database,
-  ArrowUpRight
+  Layers,
+  ArrowUpRight,
+  X,
+  AlertCircle,
+  Sparkles
 } from "lucide-react";
 
-const projects = [
+interface Project {
+  number: string;
+  title: string;
+  category: string;
+  image: string;
+  fallbackImage: string;
+  description: string;
+  problem: string;
+  architecture: string;
+  technologies: string;
+  url?: string;
+}
+
+const projects: Project[] = [
   {
     number: "01",
     title: "Humo Sagrado",
@@ -23,6 +39,10 @@ const projects = [
       "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
     description:
       "Tienda online con catálogo de productos, carrito de compras y administración de pedidos.",
+    problem:
+      "Los emprendimientos de sahumos y aromaterapia suelen gestionar sus ventas de forma manual mediante mensajes dispersos, lo que dificulta el control del inventario, la actualización de precios y el seguimiento ordenado de cada pedido recibido.",
+    architecture:
+      "Aplicación Full Stack desacoplada. El frontend está construido con React, TypeScript y CSS3, integrado mediante enrutamiento interno (/humo-sagrado) y una vista protegida (/humo-sagrado/admin) autenticada por token en localStorage. El backend opera sobre Node.js y NestJS bajo una arquitectura modular REST API, conectándose mediante TypeORM a una base de datos relacional MySQL para gestionar catálogo, carritos y pedidos.",
     technologies:
       "React · TypeScript · CSS3 · NestJS · Node.js · MySQL · TypeORM"
   },
@@ -35,6 +55,10 @@ const projects = [
       "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80",
     description:
       "Desarrollo de sitio web con navegación dinámica, mapas interactivos y funcionalidades de visualización geográfica.",
+    problem:
+      "Un investigador especializado en ecología marina y modelado de redes tróficas necesitaba centralizar su producción científica, trayectoria y áreas de estudio en una plataforma digital moderna, accesible y capaz de representar datos geográficos de forma visual e interactiva.",
+    architecture:
+      "Single Page Application (SPA) desarrollada con React 19, JavaScript y Vite para garantizar tiempos de carga óptimos y navegación fluida mediante React Router DOM. Para la visualización cartográfica y geoespacial se integraron Leaflet y React Leaflet junto con D3-geo y TopoJSON, permitiendo renderizar mapas interactivos ligeros y precisos sobre una interfaz responsiva construida con HTML5 y CSS3.",
     technologies:
       "React 19 · JavaScript · Vite · HTML5 · CSS3 · React Router DOM · Leaflet · React Leaflet · D3-geo · TopoJSON · Font Awesome · Git · GitHub",
     url: "https://www.tomasimarina.com/"
@@ -48,6 +72,10 @@ const projects = [
       "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=80",
     description:
       "Diseño y desarrollo de una landing page profesional para presentar servicios, información y contenido visual.",
+    problem:
+      "Un estudio de maquillaje y peinado profesional carecía de presencia web propia para exhibir su catálogo de servicios, mostrar su portafolio visual y facilitar el contacto directo para reservas desde dispositivos móviles.",
+    architecture:
+      "Sitio web estático de alto rendimiento desarrollado con HTML5, CSS3 y JavaScript puro, priorizando una arquitectura ligera sin dependencias pesadas. El diseño sigue un enfoque Mobile-First optimizado para la carga rápida de galerías visuales y conversión directa hacia canales de reserva, desplegado en la red edge de Vercel.",
     technologies: "HTML5 · CSS3 · JavaScript",
     url: "https://nico-agus.vercel.app/"
   },
@@ -60,6 +88,10 @@ const projects = [
       "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80",
     description:
       "Aplicación web para organizar iniciativas solidarias, gestionar usuarios y facilitar la participación comunitaria. Proyecto desarrollado en equipo junto a Pamela Tolosa y Julieta Tabuyo.",
+    problem:
+      "Las redes de ayuda comunitaria y bancos de tiempo enfrentan dificultades para coordinar voluntariado, registrar horas intercambiadas de forma transparente y conectar personas que ofrecen habilidades con quienes necesitan asistencia.",
+    architecture:
+      "Plataforma web Full Stack desarrollada colaborativamente con control de versiones en Git/GitHub. El cliente está implementado en React y JavaScript, comunicándose con una API REST construida en NestJS, Node.js y TypeScript. La persistencia de datos se resuelve con MySQL y TypeORM, incorporando autenticación y autorización basada en JWT para proteger las cuentas de usuario, los saldos de horas y la gestión de iniciativas.",
     technologies:
       "React · JavaScript · NestJS · TypeScript · Node.js · MySQL · TypeORM · JWT",
     url: "https://tiemposolidario.dianaciganda.com.ar"
@@ -73,10 +105,15 @@ const projects = [
       "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
     description:
       "Tienda online de accesorios artesanales con catálogo filtrable, precios promocionales, carrito con pedido directo por WhatsApp y panel de administración con subida de imágenes en la nube.",
+    problem:
+      "Un emprendimiento de accesorios artesanales necesitaba escalar sus ventas permitiendo a los clientes filtrar productos, visualizar promociones y armar pedidos sin fricciones, al mismo tiempo que requería un sistema autogestionable para subir fotos y actualizar stock sin depender de soporte técnico.",
+    architecture:
+      "Aplicación Full Stack desarrollada sobre Next.js, React y TypeScript con estilos utilitarios en Tailwind CSS, desplegada en Vercel. Utiliza MySQL para el almacenamiento estructurado de productos, categorías y precios promocionales, e integra Cloudinary como servicio CDN en la nube para la subida, optimización y entrega rápida de imágenes desde el panel administrativo. El flujo de compra finaliza generando un resumen estructurado hacia la API de WhatsApp.",
     technologies:
       "Next.js · React · TypeScript · Tailwind CSS · MySQL · Cloudinary · Vercel",
     url: "https://coquitas-accesorios.vercel.app"
-  }, {
+  },
+  {
     number: "06",
     title: "Tarot Rider-Waite con IA",
     category: "Aplicación web & IA",
@@ -85,6 +122,10 @@ const projects = [
       "https://images.unsplash.com/photo-1600429991827-5224817554f8?auto=format&fit=crop&w=900&q=80",
     description:
       "Aplicación web interactiva de lectura de Tarot Rider-Waite (78 cartas completas) asistida por Inteligencia Artificial, con mezclado aleatorio, animaciones 3D e integración directa con WhatsApp para consultas privadas.",
+    problem:
+      "Las consultas de tarot tradicionales requieren disponibilidad sincrónica o plataformas complejas, mientras que las tiradas automatizadas genéricas suelen carecer de contexto interpretativo personalizado y de una experiencia visual inmersiva en el navegador.",
+    architecture:
+      "Aplicación web interactiva construida con Next.js, React, TypeScript y Tailwind CSS en Vercel. Implementa algoritmos de barajado aleatorio sobre la baraja completa de 78 cartas Rider-Waite (incluyendo posición derecha e invertida) combinados con animaciones CSS 3D para el volteo de cartas. Las interpretaciones dinámicas se generan conectando con la API de Gemini AI mediante prompts estructurados según la tirada seleccionada, complementado con enlace directo a WhatsApp.",
     technologies:
       "Next.js · React · TypeScript · Tailwind CSS · Gemini AI · Vercel",
     url: "https://tarot.dianaciganda.com.ar"
@@ -93,6 +134,7 @@ const projects = [
 
 function App() {
   const [visitas, setVisitas] = useState<number | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   // Forzar el scroll hacia arriba al cargar o recargar la página
   useEffect(() => {
@@ -111,12 +153,35 @@ function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
+  // Cerrar el modal con la tecla Escape y bloquear scroll del body
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedProject(null);
+      }
+    };
+
+    if (selectedProject) {
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", handleKeyDown);
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedProject]);
+
   // Contador de visitas del portfolio
   useEffect(() => {
     const yaContado = sessionStorage.getItem("visita_registrada");
     const endpoint = yaContado ? "get" : "hit";
 
-    fetch(`https://countapi.mileshilliard.com/api/v1/${endpoint}/dianaciganda-portfolio`)
+    fetch(
+      `https://countapi.mileshilliard.com/api/v1/${endpoint}/dianaciganda-portfolio`
+    )
       .then((res) => res.json())
       .then((data) => {
         const valor = Number(data.value ?? data.count);
@@ -155,12 +220,7 @@ function App() {
       return <AdminLogin onLogin={handleAdminLogin} />;
     }
 
-    return (
-      <AdminPanel
-        token={adminToken}
-        onLogout={handleAdminLogout}
-      />
-    );
+    return <AdminPanel token={adminToken} onLogout={handleAdminLogout} />;
   }
 
   // TIENDA HUMO SAGRADO
@@ -179,7 +239,9 @@ function App() {
       {/* NAVBAR */}
 
       <nav className="navbar">
-        <a href="#inicio" className="logo">DC.</a>
+        <a href="#inicio" className="logo">
+          DC.
+        </a>
 
         <div className="nav-links">
           <a href="#sobre-mi">Sobre mí</a>
@@ -194,7 +256,7 @@ function App() {
 
       <section id="inicio" className="hero">
         <span className="eyebrow">
-          FULL STACK DEVELOPER · REMOTE PROFESSIONAL
+          FULL STACK WEB DEVELOPER · FRONTEND & BACKEND
         </span>
 
         <h1>
@@ -203,14 +265,14 @@ function App() {
         </h1>
 
         <h2>
-          Desarrollo soluciones digitales
-          que generan resultados.
+          Diseño y desarrollo aplicaciones web modernas, escalables y orientadas a resultados.
         </h2>
 
         <p>
-          Desarrolladora Full Stack con conocimientos en
-          tecnologías web, desarrollo de aplicaciones y
-          gestión de soluciones digitales.
+          Desarrolladora Web Full Stack especializada en interfaces intuitivas,
+          arquitecturas backend robustas y soluciones digitales de extremo a extremo.
+          Transformo ideas y requerimientos de negocio en productos web funcionales,
+          responsivos y listos para producción.
         </p>
 
         <div className="hero-tech">
@@ -224,7 +286,7 @@ function App() {
           <span>JavaScript</span>
         </div>
 
-    <div className="hero-buttons">
+        <div className="hero-buttons">
           <a href="#proyectos" className="btn-primary">
             Ver proyectos <ArrowUpRight size={18} />
           </a>
@@ -260,36 +322,23 @@ function App() {
             rel="noreferrer"
             aria-label="GitHub"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="currentColor"
-            >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
               <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.51-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.8 2.6 3.33 1.98.1-.74.39-1.24.7-1.52-2.48-.28-5.08-1.24-5.08-5.52 0-1.22.44-2.22 1.15-3-.11-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.04-1.15 3.04-1.15.61 1.54.23 2.68.12 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.6 5.23-5.09 5.51.4.35.76 1.03.76 2.08v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
             </svg>
           </a>
 
           <a
-            href="https://www.linkedin.com/"
+            href="https://www.linkedin.com/in/dianaciganda/"
             target="_blank"
             rel="noreferrer"
             aria-label="LinkedIn"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="currentColor"
-            >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
               <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.29ZM5.32 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm1.78 13.02H3.54V8.99H7.1v11.46ZM22.22 0H1.77C.8 0 0 .77 0 1.72v20.56C0 23.23.8 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z" />
             </svg>
           </a>
 
-          <a
-            href="mailto:dianaciganda@gmail.com"
-            aria-label="Email"
-          >
+          <a href="mailto:dianaciganda@gmail.com" aria-label="Email">
             <Mail />
           </a>
         </div>
@@ -298,33 +347,43 @@ function App() {
       {/* SOBRE MI */}
 
       <section id="sobre-mi" className="section">
-        <span className="eyebrow">CONOCEME</span>
+        <span className="eyebrow">PERFIL PROFESIONAL</span>
         <h2>Sobre mí</h2>
 
         <p>
-          Soy Diana Ciganda, desarrolladora Full Stack.
-          Me especializo en crear soluciones digitales,
-          aplicaciones web y sistemas orientados a
-          resolver necesidades reales.
+          Soy Diana Ciganda, Desarrolladora Web Full Stack con fuerte enfoque en
+          Frontend, diseño de interfaces (UI) y arquitectura de aplicaciones web.
+          Formada en el Clúster Tecnológico de Tandil y certificada en Scrum
+          Fundamentals, desde 2024 desarrollo soluciones digitales a medida que
+          combinan código limpio, rendimiento y una experiencia de usuario cuidada.
         </p>
 
         <p>
-          También cuento con habilidades para tareas
-          administrativas remotas, organización de
-          información y gestión digital.
+          Participo en todo el ciclo de vida del software: desde el diseño visual,
+          el modelado de bases de datos relacionales y la construcción de APIs REST,
+          hasta la integración con servicios en la nube, inteligencia artificial y
+          despliegue continuo en producción. Me adapto con facilidad a equipos
+          ágiles y entornos remotos, aportando pensamiento analítico y resolución
+          práctica de problemas.
         </p>
 
         <div className="info-grid">
           <article className="info-card">
             <Code2 />
-            <h3>Desarrollo web</h3>
-            <p>Frontend y Backend.</p>
+            <h3>Desarrollo Frontend & UI</h3>
+            <p>
+              Construcción de interfaces responsivas, dinámicas y accesibles con
+              React, Next.js, TypeScript, Tailwind CSS y visualización de datos.
+            </p>
           </article>
 
           <article className="info-card">
-            <BriefcaseBusiness />
-            <h3>Gestión administrativa</h3>
-            <p>Organización y soporte remoto.</p>
+            <Server />
+            <h3>Backend, APIs & Bases de Datos</h3>
+            <p>
+              Diseño de servidores modulares con Node.js y NestJS, autenticación
+              JWT, ORM con TypeORM y persistencia relacional en MySQL.
+            </p>
           </article>
         </div>
       </section>
@@ -334,6 +393,11 @@ function App() {
       <section id="tecnologias" className="section">
         <span className="eyebrow">MI STACK</span>
         <h2>Tecnologías y herramientas</h2>
+
+        <p>
+          Conjunto de lenguajes, frameworks, librerías y herramientas que utilizo
+          para construir aplicaciones web completas, mantenibles y optimizadas.
+        </p>
 
         <div className="skills-grid">
           {[
@@ -371,12 +435,15 @@ function App() {
         <span className="eyebrow">MI TRABAJO</span>
         <h2>Proyectos destacados</h2>
 
+        <p>
+          Selección de aplicaciones web, plataformas Full Stack y sitios interactivos
+          desarrollados para resolver problemáticas reales. Explorá cada caso para
+          conocer el problema abordado y su arquitectura técnica.
+        </p>
+
         <div className="projects-grid">
           {projects.map((project) => (
-            <article
-              className="project-card"
-              key={project.number}
-            >
+            <article className="project-card" key={project.number}>
               <div className="project-image-wrapper">
                 <img
                   src={project.image}
@@ -402,60 +469,149 @@ function App() {
 
                 <small>{project.technologies}</small>
 
-                {project.title === "Humo Sagrado" ? (
+                <div className="project-actions">
                   <button
                     type="button"
-                    className="project-link"
-                    onClick={() => {
-                      window.location.href = "/humo-sagrado";
-                    }}
+                    className="project-detail-btn"
+                    onClick={() => setSelectedProject(project)}
                   >
-                    Conocer proyecto →
+                    Problema y arquitectura
                   </button>
-                ) : (
-                  <a
-                    href={project.url}
-                    className="project-link"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Visitar proyecto →
-                  </a>
-                )}
+
+                  {project.title === "Humo Sagrado" ? (
+                    <button
+                      type="button"
+                      className="project-link"
+                      onClick={() => {
+                        window.location.href = "/humo-sagrado";
+                      }}
+                    >
+                      Conocer proyecto →
+                    </button>
+                  ) : (
+                    <a
+                      href={project.url}
+                      className="project-link"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Visitar proyecto →
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
           ))}
         </div>
       </section>
 
+      {/* MODAL DETALLE DE PROYECTO (PROBLEMA + ARQUITECTURA) */}
+      {selectedProject && (
+        <div
+          className="project-modal-backdrop"
+          onClick={() => setSelectedProject(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-project-title"
+        >
+          <div
+            className="project-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="project-modal-close"
+              onClick={() => setSelectedProject(null)}
+              aria-label="Cerrar detalle del proyecto"
+            >
+              <X size={20} />
+            </button>
+
+            <span className="eyebrow">
+              {selectedProject.number} · {selectedProject.category}
+            </span>
+            <h3 id="modal-project-title">{selectedProject.title}</h3>
+
+            <div className="project-modal-section">
+              <div className="project-modal-heading">
+                <AlertCircle size={18} />
+                <h4>Descripción del Problema</h4>
+              </div>
+              <p>{selectedProject.problem}</p>
+            </div>
+
+            <div className="project-modal-section">
+              <div className="project-modal-heading">
+                <Layers size={18} />
+                <h4>Arquitectura Técnica</h4>
+              </div>
+              <p>{selectedProject.architecture}</p>
+            </div>
+
+            <div className="project-modal-tech">
+              {selectedProject.technologies.split(" · ").map((tech) => (
+                <span key={tech} className="skill">
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <div className="project-modal-footer">
+              {selectedProject.title === "Humo Sagrado" ? (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => {
+                    window.location.href = "/humo-sagrado";
+                  }}
+                >
+                  Abrir tienda demo <ArrowUpRight size={18} />
+                </button>
+              ) : (
+                <a
+                  href={selectedProject.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary"
+                >
+                  Visitar sitio en vivo <ArrowUpRight size={18} />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* SERVICIOS Y PRESUPUESTOS */}
 
       <section id="servicios" className="section services-section">
-        <span className="eyebrow">QUÉ PUEDO APORTAR</span>
-        <h2>Servicios profesionales</h2>
+        <span className="eyebrow">SOLUCIONES A MEDIDA</span>
+        <h2>Servicios de desarrollo web</h2>
 
         <p className="services-description">
-          Desarrollo soluciones digitales adaptadas a las
-          necesidades de cada proyecto, desde páginas web
-          hasta tiendas online y aplicaciones.
+          Acompaño a empresas, profesionales y emprendimientos en el diseño,
+          desarrollo y puesta en marcha de productos digitales de alto impacto,
+          adaptados a los objetivos de cada proyecto.
         </p>
 
         <div className="info-grid">
           <article className="info-card">
             <Monitor />
-            <h3>Desarrollo web</h3>
+            <h3>Sitios Web & E-commerce</h3>
             <p>
-              Sitios web profesionales, landing pages,
-              tiendas online y aplicaciones a medida.
+              Desarrollo de landing pages de alta conversión, sitios
+              institucionales y tiendas online autogestionables con catálogos,
+              paneles de administración y pedidos integrados.
             </p>
           </article>
 
           <article className="info-card">
-            <Database />
-            <h3>Asistencia administrativa remota</h3>
+            <Sparkles />
+            <h3>Aplicaciones Web Full Stack</h3>
             <p>
-              Gestión de datos, documentación,
-              organización digital y soporte administrativo.
+              Creación de plataformas a medida con frontend en React/Next.js,
+              APIs REST en NestJS, bases de datos MySQL e integración con
+              servicios externos e Inteligencia Artificial.
             </p>
           </article>
         </div>
@@ -468,8 +624,8 @@ function App() {
           <h2>Planes y presupuestos</h2>
 
           <p>
-            Conocé las opciones de desarrollo web
-            y encontrá la solución ideal para tu proyecto.
+            Conocé las opciones de desarrollo web y encontrá la solución técnica
+            ideal para escalar tu presencia digital.
           </p>
 
           <a
@@ -503,8 +659,9 @@ function App() {
         <h2>¿Trabajamos juntos?</h2>
 
         <p>
-          Estoy abierta a nuevas oportunidades laborales
-          y proyectos profesionales.
+          Estoy disponible para sumarme a equipos de desarrollo Full Stack o
+          Frontend de forma remota, así como para llevar adelante nuevos
+          proyectos web a medida.
         </p>
 
         <a
@@ -520,10 +677,13 @@ function App() {
       {/* FOOTER */}
 
       <footer>
-        <p>© 2026 Diana Ciganda · Portfolio profesional</p>
+        <p>© 2026 Diana Ciganda · Full Stack Web Developer</p>
         <div className="contador-visitas">
           <span>
-            👁️ {visitas !== null ? `${visitas.toLocaleString("es-AR")} visitas` : "Cargando visitas..."}
+            👁️{" "}
+            {visitas !== null
+              ? `${visitas.toLocaleString("es-AR")} visitas`
+              : "Cargando visitas..."}
           </span>
         </div>
       </footer>

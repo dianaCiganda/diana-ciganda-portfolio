@@ -2064,3 +2064,175 @@ footer {
 .project-content .project-link {
   margin-top: auto;
 }
+/* =========================================================
+   BOTONES EN TARJETA DE PROYECTO Y MODAL DE ARQUITECTURA
+   ========================================================= */
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(192, 132, 252, 0.16);
+}
+
+.project-detail-btn {
+  background: rgba(168, 85, 247, 0.14);
+  color: #e9d5ff;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.project-detail-btn:hover {
+  background: rgba(168, 85, 247, 0.28);
+  border-color: #c084fc;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* Backdrop del modal */
+.project-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(10, 6, 20, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: modalFadeIn 0.22s ease-out;
+}
+
+/* Tarjeta interna del modal */
+.project-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #171128 0%, #100b1d 100%);
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(168, 85, 247, 0.15);
+  color: #f3e8ff;
+  animation: modalSlideUp 0.25s ease-out;
+}
+
+.project-modal-card h3 {
+  font-size: 1.65rem;
+  margin: 0.35rem 0 1.35rem;
+  color: #ffffff;
+}
+
+.project-modal-close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e9d5ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.project-modal-close:hover {
+  background: rgba(168, 85, 247, 0.25);
+  border-color: #c084fc;
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+.project-modal-section {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(192, 132, 252, 0.14);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.project-modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #c084fc;
+  margin-bottom: 0.5rem;
+}
+
+.project-modal-heading h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.project-modal-section p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #d8c8eb;
+}
+
+.project-modal-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.project-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .project-modal-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .project-modal-card h3 {
+    font-size: 1.35rem;
+    padding-right: 2rem;
+  }
+
+  .project-modal-footer .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}

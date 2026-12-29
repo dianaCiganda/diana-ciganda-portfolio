@@ -212,7 +212,7 @@ function App() {
           <span>JavaScript</span>
         </div>
 
-        <div className="hero-buttons">
+    <div className="hero-buttons">
           <a href="#proyectos" className="btn-primary">
             Ver proyectos <ArrowUpRight size={18} />
           </a>
@@ -222,15 +222,15 @@ function App() {
           </a>
 
           <a
-            href="/cv/CV-Diana-Ciganda.pdf"
-            download="CV-Diana-Ciganda.pdf"
+            href="/cv/CV-Diana-Ciganda-full-stack.pdf?v=2"
+            download="CV-Diana-Ciganda-full-stack.pdf"
             className="btn-secondary"
           >
             Descargar CV ↓
           </a>
 
           <a
-            href="/cv/CV-Diana-Ciganda.pdf"
+            href="/cv/CV-Diana-Ciganda-full-stack.pdf?v=2"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary"
@@ -461,13 +461,13 @@ function App() {
           </p>
 
           <a
-            href="/images/banner.jpeg"
+            href="/images/banner2.jpeg"
             target="_blank"
             rel="noopener noreferrer"
             className="budget-image-link"
           >
             <img
-              src="/images/banner.jpeg"
+              src="/images/banner2.jpeg"
               alt="Presupuesto de servicios web de Diana Ciganda"
               className="budget-image"
             />
